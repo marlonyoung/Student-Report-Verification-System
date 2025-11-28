@@ -1,0 +1,55 @@
+{% extends "base.html" %}
+{% block title %}Home - Student Report Verification{% endblock %}
+
+{% block content %}
+<section class="text-center space-y-8">
+  <!-- Heading -->
+  <h1 class="text-4xl font-bold text-gray-800 flex justify-center items-center gap-2">
+    <i data-feather="shield" class="text-indigo-600"></i>
+    Welcome to the Student Report Verification System
+  </h1>
+
+  <!-- Description -->
+  <p class="text-gray-600 max-w-2xl mx-auto">
+    This system allows 
+    <span class="font-semibold text-indigo-700">students</span>, 
+    <span class="font-semibold text-indigo-700">verifiers</span>, and 
+    <span class="font-semibold text-indigo-700">admins</span> 
+    to manage and verify student reports securely and efficiently.
+  </p>
+
+  <!-- Login Options -->
+  <div class="flex flex-col md:flex-row justify-center gap-4 mt-8">
+    <a href="{{ url_for('login', role='admin') }}" 
+       class="bg-indigo-600 hover:bg-indigo-700 text-white font-semibold py-3 px-6 rounded-xl shadow-md transition-all flex items-center justify-center gap-2">
+      <i data-feather="user-shield"></i> Login as Admin
+    </a>
+
+    <a href="{{ url_for('login', role='verifier') }}" 
+       class="bg-green-600 hover:bg-green-700 text-white font-semibold py-3 px-6 rounded-xl shadow-md transition-all flex items-center justify-center gap-2">
+      <i data-feather="check-circle"></i> Login as Verifier
+    </a>
+
+    <a href="{{ url_for('login', role='student') }}" 
+       class="bg-blue-600 hover:bg-blue-700 text-white font-semibold py-3 px-6 rounded-xl shadow-md transition-all flex items-center justify-center gap-2">
+      <i data-feather="book-open"></i> Login as Student
+    </a>
+  </div>
+
+  <!-- About Section -->
+  <section id="about" class="mt-12 bg-white/60 backdrop-blur-md rounded-2xl shadow-md p-8 max-w-3xl mx-auto">
+    <h2 class="text-2xl font-bold text-gray-800 mb-4 flex justify-center items-center gap-2">
+      <i data-feather="info" class="text-indigo-600"></i>
+      About the System
+    </h2>
+    <p class="text-gray-600 leading-relaxed">
+      This platform ensures 
+      <span class="font-semibold text-indigo-700">data integrity</span>, 
+      <span class="font-semibold text-indigo-700">security</span>, and 
+      <span class="font-semibold text-indigo-700">transparency</span> 
+      in managing student academic records. It is designed to prevent unauthorized access and streamline 
+      the verification process for all users.
+    </p>
+  </section>
+</section>
+{% endblock %}

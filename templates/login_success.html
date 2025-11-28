@@ -1,0 +1,7 @@
+{% extends "base.html" %}
+{% block title %}Login Successful{% endblock %}
+{% block content %}
+<h2>Login Successful</h2>
+<p>{{ message }}</p>
+<a href="{{ url_for('home') }}" class="btn btn-student">Return Home</a>
+{% endblock %}

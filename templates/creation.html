@@ -1,0 +1,420 @@
+{% extends "base.html" %}
+{% block title %}Admin Dashboard - Create Report{% endblock %}
+{% block content %}
+
+<section class="min-h-screen bg-gradient-to-b from-green-50 to-white py-12 px-6">
+  <div class="max-w-7xl mx-auto grid md:grid-cols-2 gap-10">
+
+    <!-- Create Report Section -->
+    <div class="bg-white shadow-2xl rounded-2xl border-t-4 border-green-600 p-8 transition-all duration-300 hover:shadow-xl">
+      <div class="flex items-center gap-3 mb-6">
+        <div class="p-3 bg-green-100 rounded-full">
+          <i data-feather="file-plus" class="text-green-600"></i>
+        </div>
+        <div>
+          <h2 class="text-3xl font-bold text-green-700">Create Student Report</h2>
+          <p class="text-gray-600 mt-1">Fill in the details below to create and encrypt a student report.</p>
+        </div>
+      </div>
+
+      <form id="reportForm" class="space-y-5">
+        <div class="form-group">
+          <label class="block text-gray-700 font-semibold mb-2">Student Name</label>
+          <input type="text" name="student_name" required 
+                 class="w-full px-4 py-3 border border-gray-300 rounded-lg focus:ring-2 focus:ring-green-500 focus:border-transparent transition-all duration-200">
+        </div>
+
+        <div class="form-group">
+          <label class="block text-gray-700 font-semibold mb-2">Registration Number</label>
+          <input type="text" name="reg_no" required 
+                 class="w-full px-4 py-3 border border-gray-300 rounded-lg focus:ring-2 focus:ring-green-500 focus:border-transparent transition-all duration-200">
+        </div>
+
+        <div class="form-group">
+          <label class="block text-gray-700 font-semibold mb-2">Number of Units</label>
+          <input type="number" id="num_units" min="1" required 
+                 class="w-full px-4 py-3 border border-gray-300 rounded-lg focus:ring-2 focus:ring-green-500 focus:border-transparent transition-all duration-200">
+        </div>
+
+        <button type="button" onclick="generateUnits()" 
+                class="w-full bg-gradient-to-r from-green-500 to-green-600 hover:from-green-600 hover:to-green-700 text-white font-semibold py-3 rounded-lg transition-all duration-300 transform hover:-translate-y-1 shadow-md hover:shadow-lg flex items-center justify-center gap-2">
+          <i data-feather="plus-circle" class="w-5 h-5"></i>
+          Generate Units
+        </button>
+
+        <div id="unitsContainer" class="mt-4 space-y-3 transition-all duration-300"></div>
+
+        <button type="button" onclick="createReport()" id="submitBtn"
+                class="w-full bg-gradient-to-r from-blue-500 to-blue-600 hover:from-blue-600 hover:to-blue-700 text-white font-semibold py-3 rounded-lg transition-all duration-300 transform hover:-translate-y-1 shadow-md hover:shadow-lg flex items-center justify-center gap-2">
+          <i data-feather="lock" class="w-5 h-5"></i>
+          Encrypt & Save Report
+        </button>
+      </form>
+
+      <div id="hashDisplay" class="mt-6 p-4 bg-green-50 border border-green-200 rounded-lg transition-all duration-300 opacity-0">
+        <div class="flex items-center gap-2 text-green-700">
+          <i data-feather="check-circle" class="w-5 h-5"></i>
+          <span class="font-semibold">Success!</span>
+        </div>
+        <p class="text-green-600 mt-1 text-sm">Report encrypted and stored successfully.</p>
+        <p class="font-mono text-xs mt-2 text-green-800 break-all"></p>
+      </div>
+    </div>
+
+    <!-- Created Reports Section -->
+    <div class="bg-white shadow-2xl rounded-2xl border-t-4 border-blue-600 p-8 transition-all duration-300 hover:shadow-xl">
+      <div class="flex items-center gap-3 mb-6">
+        <div class="p-3 bg-blue-100 rounded-full">
+          <i data-feather="database" class="text-blue-600"></i>
+        </div>
+        <div>
+          <h2 class="text-3xl font-bold text-blue-700">Created Reports</h2>
+          <p class="text-gray-600 mt-1">Previously created student reports.</p>
+        </div>
+      </div>
+      
+      <div class="flex items-center justify-between mb-4">
+        <p class="text-gray-600">Total: <span id="reportCount" class="font-semibold">0</span> reports</p>
+        <button onclick="fetchReports()" class="text-blue-600 hover:text-blue-800 flex items-center gap-1 transition-colors">
+          <i data-feather="refresh-cw" class="w-4 h-4"></i>
+          Refresh
+        </button>
+      </div>
+      
+      <div id="reportsList" class="space-y-4 max-h-[500px] overflow-y-auto pr-2 custom-scrollbar"></div>
+    </div>
+
+  </div>
+</section>
+
+<style>
+  .form-group {
+    position: relative;
+  }
+  
+  .form-group label {
+    transition: all 0.2s ease;
+  }
+  
+  .form-group input:focus + label,
+  .form-group input:not(:placeholder-shown) + label {
+    transform: translateY(-5px);
+    font-size: 0.875rem;
+  }
+  
+  .custom-scrollbar::-webkit-scrollbar {
+    width: 6px;
+  }
+  
+  .custom-scrollbar::-webkit-scrollbar-track {
+    background: #f1f1f1;
+    border-radius: 10px;
+  }
+  
+  .custom-scrollbar::-webkit-scrollbar-thumb {
+    background: #c1c1c1;
+    border-radius: 10px;
+  }
+  
+  .custom-scrollbar::-webkit-scrollbar-thumb:hover {
+    background: #a8a8a8;
+  }
+  
+  .unit-row {
+    animation: slideIn 0.3s ease-out;
+  }
+  
+  @keyframes slideIn {
+    from {
+      opacity: 0;
+      transform: translateY(10px);
+    }
+    to {
+      opacity: 1;
+      transform: translateY(0);
+    }
+  }
+  
+  .fade-in {
+    animation: fadeIn 0.5s ease-out;
+  }
+  
+  @keyframes fadeIn {
+    from { opacity: 0; }
+    to { opacity: 1; }
+  }
+  
+  .pulse {
+    animation: pulse 2s infinite;
+  }
+  
+  @keyframes pulse {
+    0% { transform: scale(1); }
+    50% { transform: scale(1.05); }
+    100% { transform: scale(1); }
+  }
+</style>
+
+
+<script>
+// Generate unit input fields
+async function generateUnits() {
+  const num = document.getElementById("num_units").value;
+  const container = document.getElementById("unitsContainer");
+  
+  if (num < 1) {
+    showNotification("Please enter a valid number of units", "error");
+    return;
+  }
+  
+  // Clear container with fade effect
+  container.style.opacity = "0";
+  setTimeout(() => {
+    container.innerHTML = "";
+    
+    for (let i = 1; i <= num; i++) {
+      container.innerHTML += `
+        <div class="unit-row flex gap-3">
+          <input type="text" placeholder="Unit ${i} Name" class="flex-1 p-3 border border-gray-300 rounded-lg focus:ring-2 focus:ring-green-500 focus:border-transparent transition-all duration-200" name="unit_name_${i}" required>
+          <input type="text" placeholder="Grade" class="w-32 p-3 border border-gray-300 rounded-lg focus:ring-2 focus:ring-green-500 focus:border-transparent transition-all duration-200" name="unit_grade_${i}" required>
+        </div>
+      `;
+    }
+    
+    container.style.opacity = "1";
+    
+    if (num > 0) {
+      showNotification(`Generated ${num} unit field${num > 1 ? 's' : ''}`, "success");
+    }
+  }, 300);
+  
+  feather.replace();
+}
+
+// Create report and store it in MongoDB
+async function createReport() {
+  const form = document.getElementById("reportForm");
+  const formData = new FormData(form);
+  const submitBtn = document.getElementById("submitBtn");
+  
+  // Basic validation
+  if (!formData.get("student_name") || !formData.get("reg_no")) {
+    showNotification("Please fill in all required fields", "error");
+    return;
+  }
+  
+  // Show loading state
+  const originalText = submitBtn.innerHTML;
+  submitBtn.innerHTML = `
+    <div class="flex items-center gap-2">
+      <div class="w-5 h-5 border-2 border-white border-t-transparent rounded-full animate-spin"></div>
+      <span>Processing...</span>
+    </div>
+  `;
+  submitBtn.disabled = true;
+  
+  const units = [];
+  let hasUnits = false;
+  
+  for (let [key, value] of formData.entries()) {
+    if (key.startsWith("unit_name_")) {
+      const index = key.split("_")[2];
+      const grade = formData.get("unit_grade_" + index);
+      if (value && grade) {
+        units.push({ name: value, grade: grade });
+        hasUnits = true;
+      }
+    }
+  }
+  
+  if (!hasUnits) {
+    showNotification("Please add at least one unit with name and grade", "error");
+    submitBtn.innerHTML = originalText;
+    submitBtn.disabled = false;
+    return;
+  }
+  
+  const report = {
+    student_name: formData.get("student_name"),
+    reg_no: formData.get("reg_no"),
+    units: units
+  };
+
+  try {
+    const res = await fetch("/create_report", {
+      method: "POST",
+      headers: {"Content-Type": "application/json"},
+      body: JSON.stringify(report)
+    });
+
+    const data = await res.json();
+    
+    if (data.success) {
+      // Show success message
+      const hashDisplay = document.getElementById("hashDisplay");
+      hashDisplay.querySelector("p.font-mono").textContent = "Hash: " + data.hash;
+      hashDisplay.style.opacity = "1";
+      
+      showNotification("Report created successfully!", "success");
+      
+      // Reset form
+      form.reset();
+      document.getElementById("unitsContainer").innerHTML = "";
+      
+      // Refresh reports list
+      fetchReports();
+    } else {
+      showNotification("Error: " + data.error, "error");
+    }
+  } catch (error) {
+    showNotification("Network error. Please try again.", "error");
+    console.error("Error:", error);
+  } finally {
+    // Restore button state
+    submitBtn.innerHTML = originalText;
+    submitBtn.disabled = false;
+    feather.replace();
+  }
+}
+
+// Fetch all reports from DB
+async function fetchReports() {
+  const container = document.getElementById("reportsList");
+  const countElement = document.getElementById("reportCount");
+  
+  // Show loading state
+  container.innerHTML = `
+    <div class="flex justify-center py-8">
+      <div class="w-8 h-8 border-2 border-blue-500 border-t-transparent rounded-full animate-spin"></div>
+    </div>
+  `;
+  
+  try {
+    const res = await fetch("/get_reports");
+    const reports = await res.json();
+    
+    container.innerHTML = "";
+    
+    if (reports.length === 0) {
+      container.innerHTML = `
+        <div class="text-center py-8 text-gray-500">
+          <i data-feather="inbox" class="w-12 h-12 mx-auto mb-3 text-gray-400"></i>
+          <p>No reports created yet.</p>
+          <p class="text-sm mt-1">Create your first report using the form on the left.</p>
+        </div>
+      `;
+      countElement.textContent = "0";
+    } else {
+      countElement.textContent = reports.length;
+      
+      reports.forEach((r, index) => {
+        const unitList = r.units.map(u => `<li class="flex justify-between"><span>${u.name}</span><span class="font-semibold">${u.grade}</span></li>`).join("");
+        
+        const reportElement = document.createElement("div");
+        reportElement.className = "border rounded-xl p-4 shadow-sm bg-gray-50 hover:shadow-md transition-all duration-300 fade-in";
+        reportElement.style.animationDelay = `${index * 0.05}s`;
+        reportElement.innerHTML = `
+          <div class="flex justify-between items-start">
+            <div>
+              <p class="font-bold text-lg">${r.student_name}</p>
+              <p class="text-gray-600 text-sm">${r.reg_no}</p>
+            </div>
+            <span class="bg-blue-100 text-blue-800 text-xs px-2 py-1 rounded-full">${r.units.length} units</span>
+          </div>
+          <ul class="mt-3 space-y-1">${unitList}</ul>
+          <div class="mt-4 pt-3 border-t border-gray-200 flex justify-between items-center">
+            <p class="text-xs text-gray-500 truncate max-w-[60%]">Hash: ${r.hash}</p>
+            <a href="/export_report/${r._id}" class="text-blue-600 hover:text-blue-800 flex items-center gap-1 transition-colors text-sm font-medium">
+              <i data-feather="download" class="w-4 h-4"></i>
+              Download PDF
+            </a>
+          </div>
+        `;
+        
+        container.appendChild(reportElement);
+      });
+    }
+  } catch (error) {
+    container.innerHTML = `
+      <div class="text-center py-8 text-red-500">
+        <i data-feather="alert-triangle" class="w-12 h-12 mx-auto mb-3"></i>
+        <p>Failed to load reports.</p>
+        <p class="text-sm mt-1">Please try again later.</p>
+      </div>
+    `;
+    console.error("Error fetching reports:", error);
+  }
+  
+  feather.replace();
+}
+
+// Show notification
+function showNotification(message, type = "info") {
+  // Remove existing notification if any
+  const existingNotification = document.getElementById("customNotification");
+  if (existingNotification) {
+    existingNotification.remove();
+  }
+  
+  const colors = {
+    success: "bg-green-500",
+    error: "bg-red-500",
+    info: "bg-blue-500"
+  };
+  
+  const notification = document.createElement("div");
+  notification.id = "customNotification";
+  notification.className = `fixed top-4 right-4 ${colors[type]} text-white px-6 py-3 rounded-lg shadow-lg z-50 transform translate-x-full transition-transform duration-300`;
+  notification.innerHTML = `
+    <div class="flex items-center gap-2">
+      <i data-feather="${type === 'success' ? 'check-circle' : type === 'error' ? 'alert-circle' : 'info'}" class="w-5 h-5"></i>
+      <span>${message}</span>
+    </div>
+  `;
+  
+  document.body.appendChild(notification);
+  feather.replace();
+  
+  // Animate in
+  setTimeout(() => {
+    notification.classList.remove("translate-x-full");
+  }, 10);
+  
+  // Auto remove after 4 seconds
+  setTimeout(() => {
+    notification.classList.add("translate-x-full");
+    setTimeout(() => {
+      if (notification.parentNode) {
+        notification.parentNode.removeChild(notification);
+      }
+    }, 300);
+  }, 4000);
+}
+
+// Add input validation
+document.addEventListener("DOMContentLoaded", function() {
+  // Add input validation for registration number
+  const regNoInput = document.querySelector('input[name="reg_no"]');
+  if (regNoInput) {
+    regNoInput.addEventListener('input', function() {
+      this.value = this.value.toUpperCase();
+    });
+  }
+  
+  // Add enter key support for number of units
+  const numUnitsInput = document.getElementById('num_units');
+  if (numUnitsInput) {
+    numUnitsInput.addEventListener('keypress', function(e) {
+      if (e.key === 'Enter') {
+        e.preventDefault();
+        generateUnits();
+      }
+    });
+  }
+  
+  // Load reports on page load
+  fetchReports();
+});
+</script>
+
+{% endblock %}

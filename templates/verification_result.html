@@ -1,0 +1,513 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Verification Result - ReportVerifier</title>
+    <!-- Alternative Tailwind CSS -->
+<link href="https://cdn.jsdelivr.net/npm/tailwindcss@2.2.19/dist/tailwind.min.css" rel="stylesheet">
+    <script src="https://unpkg.com/feather-icons"></script>
+    <style>
+        @import url('https://fonts.googleapis.com/css2?family=Inter:wght@300;400;500;600;700&display=swap');
+        
+        body {
+            font-family: 'Inter', sans-serif;
+            background: linear-gradient(135deg, #667eea 0%, #764ba2 100%);
+            min-height: 100vh;
+        }
+        
+        .glass-card {
+            background: rgba(255, 255, 255, 0.95);
+            backdrop-filter: blur(20px);
+            border: 1px solid rgba(255, 255, 255, 0.2);
+        }
+        
+        .status-valid {
+            background: linear-gradient(135deg, #10b981, #059669);
+        }
+        
+        .status-invalid {
+            background: linear-gradient(135deg, #ef4444, #dc2626);
+        }
+        
+        .status-warning {
+            background: linear-gradient(135deg, #f59e0b, #d97706);
+        }
+        
+        .pulse-glow {
+            animation: pulse-glow 2s infinite;
+        }
+        
+        @keyframes pulse-glow {
+            0%, 100% { box-shadow: 0 0 20px rgba(99, 102, 241, 0.3); }
+            50% { box-shadow: 0 0 30px rgba(99, 102, 241, 0.6); }
+        }
+        
+        .fade-in {
+            animation: fadeIn 0.8s ease-out;
+        }
+        
+        @keyframes fadeIn {
+            from { opacity: 0; transform: translateY(20px); }
+            to { opacity: 1; transform: translateY(0); }
+        }
+        
+        .slide-in-left {
+            animation: slideInLeft 0.6s ease-out;
+        }
+        
+        @keyframes slideInLeft {
+            from { opacity: 0; transform: translateX(-30px); }
+            to { opacity: 1; transform: translateX(0); }
+        }
+        
+        .slide-in-right {
+            animation: slideInRight 0.6s ease-out;
+        }
+        
+        @keyframes slideInRight {
+            from { opacity: 0; transform: translateX(30px); }
+            to { opacity: 1; transform: translateX(0); }
+        }
+        
+        .bounce-in {
+            animation: bounceIn 0.8s ease-out;
+        }
+        
+        @keyframes bounceIn {
+            0% { opacity: 0; transform: scale(0.3); }
+            50% { opacity: 1; transform: scale(1.05); }
+            70% { transform: scale(0.9); }
+            100% { opacity: 1; transform: scale(1); }
+        }
+        
+        .floating {
+            animation: floating 3s ease-in-out infinite;
+        }
+        
+        @keyframes floating {
+            0% { transform: translateY(0px); }
+            50% { transform: translateY(-10px); }
+            100% { transform: translateY(0px); }
+        }
+        
+        .gradient-text {
+            background: linear-gradient(135deg, #667eea, #764ba2);
+            -webkit-background-clip: text;
+            -webkit-text-fill-color: transparent;
+            background-clip: text;
+        }
+        
+        .hover-lift {
+            transition: all 0.3s cubic-bezier(0.4, 0, 0.2, 1);
+        }
+        
+        .hover-lift:hover {
+            transform: translateY(-5px);
+            box-shadow: 0 20px 40px rgba(0, 0, 0, 0.1);
+        }
+        
+        .glow-hover {
+            transition: all 0.3s ease;
+        }
+        
+        .glow-hover:hover {
+            box-shadow: 0 0 25px rgba(99, 102, 241, 0.4);
+        }
+    </style>
+</head>
+<body class="min-h-screen py-8 px-4">
+    <!-- Main Container -->
+    <div class="max-w-6xl mx-auto">
+        <!-- Header -->
+        <div class="text-center mb-8 fade-in">
+            <div class="inline-flex items-center justify-center w-20 h-20 rounded-full bg-white/10 backdrop-blur-sm text-white mb-4 floating">
+                <i data-feather="shield" class="w-10 h-10"></i>
+            </div>
+            <h1 class="text-4xl font-bold text-white mb-2">Verification Result</h1>
+            <p class="text-white/80 text-lg">Detailed analysis of the document verification</p>
+        </div>
+
+        <!-- Main Result Card -->
+        <div class="glass-card rounded-3xl shadow-2xl p-8 mb-8 fade-in">
+            <!-- Overall Status Banner -->
+            <div class="{% if stored_signature_valid and entered_signature_valid and data_matches %}status-valid{% elif not stored_signature_valid %}status-invalid{% else %}status-warning{% endif %} text-white rounded-2xl p-6 mb-8 text-center bounce-in">
+                <div class="flex items-center justify-center gap-4 mb-3">
+                    {% if stored_signature_valid and entered_signature_valid and data_matches %}
+                        <i data-feather="check-circle" class="w-8 h-8"></i>
+                    {% elif not stored_signature_valid %}
+                        <i data-feather="x-circle" class="w-8 h-8"></i>
+                    {% else %}
+                        <i data-feather="alert-triangle" class="w-8 h-8"></i>
+                    {% endif %}
+                    <h2 class="text-2xl font-bold">{{ result }}</h2>
+                </div>
+                <p class="text-white/90">
+                    Student: <strong>{{ name }}</strong> | 
+                    Reg No: <strong>{{ reg_no }}</strong> | 
+                    Method: <strong>{{ verification_method|replace('_', ' ')|title if verification_method else 'Manual Entry' }}</strong>
+                </p>
+            </div>
+
+            <!-- Digital Signature Analysis -->
+            <div class="mb-8">
+                <h3 class="text-xl font-bold text-gray-800 mb-6 flex items-center gap-3">
+                    <div class="w-8 h-8 rounded-full bg-indigo-100 flex items-center justify-center">
+                        <i data-feather="lock" class="w-4 h-4 text-indigo-600"></i>
+                    </div>
+                    Digital Signature Analysis
+                </h3>
+                
+                <div class="grid grid-cols-1 lg:grid-cols-2 gap-6">
+                    <!-- Stored Signature -->
+                    <div class="bg-gradient-to-br from-green-50 to-green-100 rounded-2xl p-6 border-2 border-green-200 slide-in-left hover-lift">
+                        <div class="flex items-center gap-3 mb-4">
+                            <div class="w-12 h-12 rounded-full bg-white flex items-center justify-center shadow-lg">
+                                <i data-feather="database" class="w-6 h-6 {% if stored_signature_valid %}text-green-600{% else %}text-red-600{% endif %}"></i>
+                            </div>
+                            <div>
+                                <h4 class="font-bold text-gray-800">Stored Document</h4>
+                                <p class="text-sm text-gray-600">Database Record</p>
+                            </div>
+                        </div>
+                        <div class="text-center py-4">
+                            <div class="inline-flex items-center gap-2 px-4 py-2 rounded-full {% if stored_signature_valid %}bg-green-500 text-white{% else %}bg-red-500 text-white{% endif %} mb-2">
+                                <i data-feather="{% if stored_signature_valid %}check{% else %}x{% endif %}" class="w-4 h-4"></i>
+                                <span class="font-semibold">{{ "VALID" if stored_signature_valid else "INVALID" }}</span>
+                            </div>
+                            <p class="text-sm text-gray-600 mt-2">{{ stored_signature_message }}</p>
+                        </div>
+                    </div>
+
+                    <!-- Entered/Extracted Signature -->
+                    <div class="bg-gradient-to-br from-blue-50 to-blue-100 rounded-2xl p-6 border-2 border-blue-200 slide-in-right hover-lift">
+                        <div class="flex items-center gap-3 mb-4">
+                            <div class="w-12 h-12 rounded-full bg-white flex items-center justify-center shadow-lg">
+                                <i data-feather="{% if verification_method == 'image_upload' %}upload{% else %}edit{% endif %}" class="w-6 h-6 {% if entered_signature_valid %}text-green-600{% else %}text-red-600{% endif %}"></i>
+                            </div>
+                            <div>
+                                <h4 class="font-bold text-gray-800">
+                                    {% if verification_method == "image_upload" %}Uploaded Data{% else %}Entered Data{% endif %}
+                                </h4>
+                                <p class="text-sm text-gray-600">
+                                    {% if verification_method == "image_upload" %}OCR Extraction{% else %}Manual Input{% endif %}
+                                </p>
+                            </div>
+                        </div>
+                        <div class="text-center py-4">
+                            <div class="inline-flex items-center gap-2 px-4 py-2 rounded-full {% if entered_signature_valid %}bg-green-500 text-white{% else %}bg-red-500 text-white{% endif %} mb-2">
+                                <i data-feather="{% if entered_signature_valid %}check{% else %}x{% endif %}" class="w-4 h-4"></i>
+                                <span class="font-semibold">{{ "MATCHES" if entered_signature_valid else "MISMATCH" }}</span>
+                            </div>
+                            <p class="text-sm text-gray-600 mt-2">{{ entered_signature_message }}</p>
+                        </div>
+                    </div>
+                </div>
+            </div>
+
+            <!-- Data Comparison -->
+            <div class="mb-8">
+                <h3 class="text-xl font-bold text-gray-800 mb-6 flex items-center gap-3">
+                    <div class="w-8 h-8 rounded-full bg-purple-100 flex items-center justify-center">
+                        <i data-feather="layers" class="w-4 h-4 text-purple-600"></i>
+                    </div>
+                    Data Comparison
+                </h3>
+
+                {% if data_comparison_message and not data_matches %}
+                <div class="bg-yellow-50 border-l-4 border-yellow-400 rounded-r-2xl p-6 mb-6 slide-in-left">
+                    <div class="flex items-start gap-3">
+                        <i data-feather="alert-triangle" class="w-6 h-6 text-yellow-600 mt-1 flex-shrink-0"></i>
+                        <div>
+                            <h4 class="font-semibold text-yellow-800 mb-2">Data Discrepancies Detected</h4>
+                            <p class="text-yellow-700 text-sm leading-relaxed">{{ data_comparison_message }}</p>
+                        </div>
+                    </div>
+                </div>
+                {% endif %}
+
+                <div class="grid grid-cols-1 xl:grid-cols-2 gap-6">
+                    <!-- Stored Data -->
+                    <div class="bg-gradient-to-br from-emerald-50 to-green-50 rounded-2xl p-6 border-2 border-emerald-200 slide-in-left hover-lift">
+                        <div class="flex items-center justify-between mb-4">
+                            <h4 class="font-bold text-emerald-800 flex items-center gap-2">
+                                <i data-feather="shield" class="w-5 h-5"></i>
+                                Authentic Record
+                            </h4>
+                            <span class="px-3 py-1 bg-emerald-500 text-white text-sm rounded-full font-semibold">
+                                {{ stored_units|length }} units
+                            </span>
+                        </div>
+                        
+                        <div class="space-y-3 max-h-80 overflow-y-auto pr-2">
+                            {% for unit in stored_units %}
+                            <div class="bg-white rounded-xl p-4 border border-emerald-200 shadow-sm hover:shadow-md transition-shadow">
+                                <div class="flex items-center justify-between">
+                                    <div class="flex-1">
+                                        <h5 class="font-semibold text-gray-800 text-sm mb-1">{{ unit.name }}</h5>
+                                        <div class="flex items-center gap-2">
+                                            <span class="px-2 py-1 bg-emerald-100 text-emerald-700 rounded-full text-xs font-medium">
+                                                {{ unit.grade }}
+                                            </span>
+                                            <span class="text-xs text-gray-500">Stored Grade</span>
+                                        </div>
+                                    </div>
+                                    <div class="w-8 h-8 rounded-full bg-emerald-100 flex items-center justify-center">
+                                        <i data-feather="check" class="w-4 h-4 text-emerald-600"></i>
+                                    </div>
+                                </div>
+                            </div>
+                            {% endfor %}
+                        </div>
+                    </div>
+
+                    <!-- Extracted/Entered Data -->
+                    <div class="bg-gradient-to-br from-sky-50 to-blue-50 rounded-2xl p-6 border-2 border-blue-200 slide-in-right hover-lift">
+                        <div class="flex items-center justify-between mb-4">
+                            <h4 class="font-bold text-blue-800 flex items-center gap-2">
+                                <i data-feather="{% if verification_method == 'image_upload' %}upload{% else %}edit-3{% endif %}" class="w-5 h-5"></i>
+                                {% if verification_method == "image_upload" %}Uploaded Data{% else %}Entered Data{% endif %}
+                            </h4>
+                            <span class="px-3 py-1 {% if (verification_method == 'image_upload' and extracted_units|length == stored_units|length) or (verification_method != 'image_upload' and entered_units|length == stored_units|length) %}bg-blue-500{% else %}bg-orange-500{% endif %} text-white text-sm rounded-full font-semibold">
+                                {% if verification_method == "image_upload" %}
+                                    {{ extracted_units|length }} units
+                                {% else %}
+                                    {{ entered_units|length }} units
+                                {% endif %}
+                            </span>
+                        </div>
+                        
+                        <div class="space-y-3 max-h-80 overflow-y-auto pr-2">
+                            {% if verification_method == "image_upload" %}
+                                {% if extracted_units %}
+                                    {% for unit in extracted_units %}
+                                        {% set ns = namespace(match_found=false, stored_grade="") %}
+                                        {% for stored_unit in stored_units %}
+                                            {% if stored_unit.name.upper() == unit.name.upper() %}
+                                                {% set ns.match_found = true %}
+                                                {% set ns.stored_grade = stored_unit.grade %}
+                                            {% endif %}
+                                        {% endfor %}
+                                        
+                                        <div class="bg-white rounded-xl p-4 border {% if ns.match_found and unit.grade.upper() == ns.stored_grade.upper() %}border-blue-200{% else %}border-red-200 bg-red-50{% endif %} shadow-sm hover:shadow-md transition-all">
+                                            <div class="flex items-center justify-between">
+                                                <div class="flex-1">
+                                                    <h5 class="font-semibold text-gray-800 text-sm mb-1">{{ unit.name }}</h5>
+                                                    <div class="flex items-center gap-2">
+                                                        <span class="px-2 py-1 {% if ns.match_found and unit.grade.upper() == ns.stored_grade.upper() %}bg-blue-100 text-blue-700{% else %}bg-red-100 text-red-700{% endif %} rounded-full text-xs font-medium">
+                                                            {{ unit.grade }}
+                                                        </span>
+                                                        {% if ns.match_found and unit.grade.upper() != ns.stored_grade.upper() %}
+                                                        <span class="text-xs text-red-600 font-medium">
+                                                            Should be: {{ ns.stored_grade }}
+                                                        </span>
+                                                        {% elif not ns.match_found %}
+                                                        <span class="text-xs text-red-600 font-medium">
+                                                            Extra unit
+                                                        </span>
+                                                        {% else %}
+                                                        <span class="text-xs text-green-600 font-medium">
+                                                            ✓ Matches
+                                                        </span>
+                                                        {% endif %}
+                                                    </div>
+                                                </div>
+                                                <div class="w-8 h-8 rounded-full {% if ns.match_found and unit.grade.upper() == ns.stored_grade.upper() %}bg-blue-100{% else %}bg-red-100{% endif %} flex items-center justify-center">
+                                                    <i data-feather="{% if ns.match_found and unit.grade.upper() == ns.stored_grade.upper() %}check{% else %}x{% endif %}" class="w-4 h-4 {% if ns.match_found and unit.grade.upper() == ns.stored_grade.upper() %}text-blue-600{% else %}text-red-600{% endif %}"></i>
+                                                </div>
+                                            </div>
+                                        </div>
+                                    {% endfor %}
+                                {% else %}
+                                    <div class="text-center py-8 text-gray-500">
+                                        <i data-feather="alert-circle" class="w-12 h-12 mx-auto mb-3"></i>
+                                        <p>No units extracted from uploaded document</p>
+                                    </div>
+                                {% endif %}
+                            {% else %}
+                                {% if entered_units %}
+                                    {% for unit in entered_units %}
+                                        {% set ns = namespace(match_found=false, stored_grade="") %}
+                                        {% for stored_unit in stored_units %}
+                                            {% if stored_unit.name.upper() == unit.name.upper() %}
+                                                {% set ns.match_found = true %}
+                                                {% set ns.stored_grade = stored_unit.grade %}
+                                            {% endif %}
+                                        {% endfor %}
+                                        
+                                        <div class="bg-white rounded-xl p-4 border {% if ns.match_found and unit.grade.upper() == ns.stored_grade.upper() %}border-blue-200{% else %}border-red-200 bg-red-50{% endif %} shadow-sm hover:shadow-md transition-all">
+                                            <div class="flex items-center justify-between">
+                                                <div class="flex-1">
+                                                    <h5 class="font-semibold text-gray-800 text-sm mb-1">{{ unit.name }}</h5>
+                                                    <div class="flex items-center gap-2">
+                                                        <span class="px-2 py-1 {% if ns.match_found and unit.grade.upper() == ns.stored_grade.upper() %}bg-blue-100 text-blue-700{% else %}bg-red-100 text-red-700{% endif %} rounded-full text-xs font-medium">
+                                                            {{ unit.grade }}
+                                                        </span>
+                                                        {% if ns.match_found and unit.grade.upper() != ns.stored_grade.upper() %}
+                                                        <span class="text-xs text-red-600 font-medium">
+                                                            Should be: {{ ns.stored_grade }}
+                                                        </span>
+                                                        {% elif not ns.match_found %}
+                                                        <span class="text-xs text-red-600 font-medium">
+                                                            Extra unit
+                                                        </span>
+                                                        {% else %}
+                                                        <span class="text-xs text-green-600 font-medium">
+                                                            ✓ Matches
+                                                        </span>
+                                                        {% endif %}
+                                                    </div>
+                                                </div>
+                                                <div class="w-8 h-8 rounded-full {% if ns.match_found and unit.grade.upper() == ns.stored_grade.upper() %}bg-blue-100{% else %}bg-red-100{% endif %} flex items-center justify-center">
+                                                    <i data-feather="{% if ns.match_found and unit.grade.upper() == ns.stored_grade.upper() %}check{% else %}x{% endif %}" class="w-4 h-4 {% if ns.match_found and unit.grade.upper() == ns.stored_grade.upper() %}text-blue-600{% else %}text-red-600{% endif %}"></i>
+                                                </div>
+                                            </div>
+                                        </div>
+                                    {% endfor %}
+                                {% else %}
+                                    <div class="text-center py-8 text-gray-500">
+                                        <i data-feather="alert-circle" class="w-12 h-12 mx-auto mb-3"></i>
+                                        <p>No units entered</p>
+                                    </div>
+                                {% endif %}
+                            {% endif %}
+                        </div>
+                    </div>
+                </div>
+            </div>
+
+            <!-- Verification Summary -->
+            <div>
+                <h3 class="text-xl font-bold text-gray-800 mb-6 flex items-center gap-3">
+                    <div class="w-8 h-8 rounded-full bg-amber-100 flex items-center justify-center">
+                        <i data-feather="bar-chart" class="w-4 h-4 text-amber-600"></i>
+                    </div>
+                    Verification Summary
+                </h3>
+
+                <div class="grid grid-cols-1 md:grid-cols-3 gap-4">
+                    <!-- Document Authenticity -->
+                    <div class="bg-gradient-to-br from-green-50 to-emerald-100 rounded-2xl p-6 text-center glow-hover {% if stored_signature_valid %}pulse-glow{% endif %}">
+                        <div class="w-16 h-16 rounded-full {% if stored_signature_valid %}bg-green-500{% else %}bg-red-500{% endif %} flex items-center justify-center mx-auto mb-4 shadow-lg">
+                            <i data-feather="{% if stored_signature_valid %}shield{% else %}shield-off{% endif %}" class="w-8 h-8 text-white"></i>
+                        </div>
+                        <h4 class="font-bold text-gray-800 mb-2">Document Authenticity</h4>
+                        <p class="text-lg font-semibold {% if stored_signature_valid %}text-green-600{% else %}text-red-600{% endif %} mb-2">
+                            {{ "✅ VALID" if stored_signature_valid else "❌ INVALID" }}
+                        </p>
+                        <p class="text-sm text-gray-600">Stored signature verification</p>
+                    </div>
+
+                    <!-- Data Integrity -->
+                    <div class="bg-gradient-to-br from-blue-50 to-cyan-100 rounded-2xl p-6 text-center glow-hover {% if entered_signature_valid %}pulse-glow{% endif %}">
+                        <div class="w-16 h-16 rounded-full {% if entered_signature_valid %}bg-green-500{% else %}bg-red-500{%endif %} flex items-center justify-center mx-auto mb-4 shadow-lg">
+                            <i data-feather="{% if entered_signature_valid %}check-circle{% else %}x-circle{% endif %}" class="w-8 h-8 text-white"></i>
+                        </div>
+                        <h4 class="font-bold text-gray-800 mb-2">Data Integrity</h4>
+                        <p class="text-lg font-semibold {% if entered_signature_valid %}text-green-600{% else %}text-red-600{% endif %} mb-2">
+                            {{ "✅ MATCHES" if entered_signature_valid else "❌ TAMPERED" }}
+                        </p>
+                        <p class="text-sm text-gray-600">
+                            {% if verification_method == "image_upload" %}Uploaded data vs signature{% else %}Entered data vs signature{% endif %}
+                        </p>
+                    </div>
+
+                    <!-- Data Consistency -->
+                    <div class="bg-gradient-to-br from-purple-50 to-violet-100 rounded-2xl p-6 text-center glow-hover {% if data_matches %}pulse-glow{% endif %}">
+                        <div class="w-16 h-16 rounded-full {% if data_matches %}bg-green-500{% else %}bg-yellow-500{% endif %} flex items-center justify-center mx-auto mb-4 shadow-lg">
+                            <i data-feather="{% if data_matches %}check-square{% else %}alert-circle{% endif %}" class="w-8 h-8 text-white"></i>
+                        </div>
+                        <h4 class="font-bold text-gray-800 mb-2">Data Consistency</h4>
+                        <p class="text-lg font-semibold {% if data_matches %}text-green-600{% else %}text-yellow-600{% endif %} mb-2">
+                            {{ "✅ CONSISTENT" if data_matches else "⚠️ INCONSISTENT" }}
+                        </p>
+                        <p class="text-sm text-gray-600">Direct data comparison</p>
+                    </div>
+                </div>
+            </div>
+        </div>
+
+        <!-- Action Buttons -->
+        <div class="glass-card rounded-3xl shadow-2xl p-8 text-center">
+            <div class="flex flex-col sm:flex-row gap-4 justify-center">
+                <a href="{{ url_for('verify_home') }}" 
+                   class="bg-indigo-600 hover:bg-indigo-700 text-white px-8 py-4 rounded-2xl font-semibold flex items-center justify-center gap-3 transition-all duration-300 hover-lift glow-hover">
+                    <i data-feather="refresh-cw" class="w-5 h-5"></i>
+                    Verify Another Report
+                </a>
+                <a href="{{ url_for('logout') }}" 
+                   class="border border-gray-300 hover:border-gray-400 text-gray-700 hover:text-gray-900 px-8 py-4 rounded-2xl font-semibold flex items-center justify-center gap-3 transition-all duration-300 hover-lift">
+                    <i data-feather="log-out" class="w-5 h-5"></i>
+                    Logout
+                </a>
+            </div>
+            
+            <!-- Additional Info -->
+            <div class="mt-6 pt-6 border-t border-gray-200">
+                <div class="flex flex-wrap justify-center gap-6 text-sm text-gray-600">
+                    <div class="flex items-center gap-2">
+                        <i data-feather="clock" class="w-4 h-4"></i>
+                        <span>Timestamp: {{ timestamp if timestamp else 'N/A' }}</span>
+                    </div>
+                    <div class="flex items-center gap-2">
+                        <i data-feather="key" class="w-4 h-4"></i>
+                        <span>Algorithm: {{ signature_algorithm }}</span>
+                    </div>
+                    <div class="flex items-center gap-2">
+                        <i data-feather="user" class="w-4 h-4"></i>
+                        <span>Verifier: {{ session.get('verifier_name', 'Unknown') }}</span>
+                    </div>
+                </div>
+            </div>
+        </div>
+    </div>
+
+    <!-- Floating Background Elements -->
+    <div class="fixed top-10 left-10 w-6 h-6 rounded-full bg-white/10 floating" style="animation-delay: 0.5s;"></div>
+    <div class="fixed top-20 right-20 w-10 h-10 rounded-full bg-white/10 floating" style="animation-delay: 1s;"></div>
+    <div class="fixed bottom-20 left-20 w-8 h-8 rounded-full bg-white/10 floating" style="animation-delay: 1.5s;"></div>
+    <div class="fixed bottom-10 right-10 w-12 h-12 rounded-full bg-white/10 floating" style="animation-delay: 2s;"></div>
+
+    <script>
+        feather.replace();
+        
+        // Add interactive animations
+        document.addEventListener('DOMContentLoaded', function() {
+            // Add hover effects to status cards
+            const statusCards = document.querySelectorAll('.hover-lift');
+            statusCards.forEach(card => {
+                card.addEventListener('mouseenter', function() {
+                    this.style.transform = 'translateY(-8px)';
+                });
+                card.addEventListener('mouseleave', function() {
+                    this.style.transform = 'translateY(0)';
+                });
+            });
+            
+            // Add scroll animations
+            const observerOptions = {
+                threshold: 0.1,
+                rootMargin: '0px 0px -50px 0px'
+            };
+            
+            const observer = new IntersectionObserver((entries) => {
+                entries.forEach(entry => {
+                    if (entry.isIntersecting) {
+                        entry.target.style.opacity = '1';
+                        entry.target.style.transform = 'translateY(0)';
+                    }
+                });
+            }, observerOptions);
+            
+            // Observe all animated elements
+            const animatedElements = document.querySelectorAll('.fade-in, .slide-in-left, .slide-in-right, .bounce-in');
+            animatedElements.forEach(el => {
+                el.style.opacity = '0';
+                el.style.transform = 'translateY(20px)';
+                el.style.transition = 'all 0.6s ease-out';
+                observer.observe(el);
+            });
+        });
+    </script>
+</body>
+</html>

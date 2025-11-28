@@ -1,0 +1,409 @@
+{% extends "base.html" %}
+{% block title %}Verify Details{% endblock %}
+{% block content %}
+<div class="min-h-screen bg-gradient-to-br from-blue-50 via-white to-indigo-100 flex flex-col">
+  <!-- Main Content -->
+  <div class="flex-1 py-8 px-4">
+    <div class="max-w-2xl mx-auto bg-white p-8 rounded-2xl shadow-lg border border-gray-100 hover-lift">
+      <!-- Header Section with Back Button -->
+      <div class="flex items-center justify-between mb-6">
+        <a href="{{ url_for('verify_home') }}" 
+           class="inline-flex items-center gap-2 text-indigo-600 hover:text-indigo-700 font-medium transition-colors duration-200 group">
+          <i data-feather="arrow-left" class="w-5 h-5 group-hover:-translate-x-1 transition-transform duration-300"></i>
+          Back to Verification
+        </a>
+        <h2 class="text-2xl font-bold text-gray-800">Verify Student Report</h2>
+        <div class="w-20"></div> <!-- Spacer for balance -->
+      </div>
+
+      <form method="POST" action="/verify_details" id="verifyForm" class="space-y-6">
+        <!-- Student Information -->
+        <div class="space-y-4">
+          <div>
+            <label class="block text-gray-700 font-semibold mb-2">Student Name</label>
+            <input type="text" name="student_name" 
+                   class="w-full border border-gray-300 rounded-xl p-3 focus:ring-2 focus:ring-indigo-500 focus:border-indigo-500 transition-all duration-200" 
+                   required placeholder="Enter student name">
+          </div>
+
+          <div>
+            <label class="block text-gray-700 font-semibold mb-2">Registration Number</label>
+            <input type="text" name="reg_no" 
+                   class="w-full border border-gray-300 rounded-xl p-3 focus:ring-2 focus:ring-indigo-500 focus:border-indigo-500 transition-all duration-200" 
+                   required placeholder="Enter registration number">
+          </div>
+        </div>
+
+        <!-- Units & Grades Section -->
+        <div class="border-t border-gray-200 pt-6">
+          <div class="flex items-center justify-between mb-4">
+            <h3 class="text-lg font-semibold text-gray-800">Units & Grades</h3>
+            <button type="button" id="addUnit" 
+                    class="inline-flex items-center gap-2 bg-indigo-600 hover:bg-indigo-700 text-white px-4 py-2 rounded-lg transition-all duration-200 transform hover:-translate-y-0.5">
+              <i data-feather="plus" class="w-4 h-4"></i>
+              Add Unit
+            </button>
+          </div>
+
+          <div id="unitsContainer" class="space-y-3">
+            <div class="unit-group flex gap-3">
+              <input type="text" name="unit_name_1" placeholder="Unit name" 
+                     class="flex-1 border border-gray-300 rounded-lg p-3 focus:ring-2 focus:ring-indigo-500 focus:border-indigo-500 transition-all duration-200">
+              <input type="text" name="unit_grade_1" placeholder="Grade" 
+                     class="w-24 border border-gray-300 rounded-lg p-3 focus:ring-2 focus:ring-indigo-500 focus:border-indigo-500 transition-all duration-200">
+            </div>
+          </div>
+        </div>
+
+        <!-- Submit Button -->
+        <div class="text-center pt-4">
+          <button type="submit" 
+                  class="bg-gradient-to-r from-indigo-500 to-purple-600 hover:from-indigo-600 hover:to-purple-700 text-white font-semibold px-8 py-3 rounded-xl transition-all duration-300 transform hover:-translate-y-1 shadow-lg hover:shadow-xl flex items-center justify-center gap-2 mx-auto">
+            <i data-feather="shield" class="w-5 h-5"></i>
+            Verify Report
+          </button>
+        </div>
+      </form>
+
+      <!-- Verification Results Section -->
+      {% if verification_result %}
+      <div class="mt-8 border-t border-gray-200 pt-8">
+        <div class="text-center mb-6">
+          <div class="inline-flex items-center justify-center w-16 h-16 rounded-full {% if verification_result.verified %}bg-green-100 text-green-600{% else %}bg-red-100 text-red-600{% endif %} mb-4">
+            <i data-feather="{% if verification_result.verified %}check-circle{% else %}x-circle{% endif %}" class="w-8 h-8"></i>
+          </div>
+          <h2 class="text-2xl font-bold text-gray-800 mb-2">
+            {% if verification_result.verified %}
+              Verification Successful
+            {% else %}
+              Verification Failed
+            {% endif %}
+          </h2>
+          <p class="text-gray-600">
+            {% if verification_result.verified %}
+              The report has been verified and is authentic
+            {% else %}
+              The report could not be verified
+            {% endif %}
+          </p>
+        </div>
+
+        <!-- Verification Details -->
+        <div class="bg-gray-50 rounded-xl p-6 space-y-4">
+          <div class="grid grid-cols-1 md:grid-cols-2 gap-4">
+            <div>
+              <h4 class="font-semibold text-gray-700 mb-2">Student Information</h4>
+              <div class="space-y-2">
+                <p class="text-sm"><span class="font-medium">Name:</span> {{ verification_result.student_name }}</p>
+                <p class="text-sm"><span class="font-medium">Registration No:</span> {{ verification_result.reg_no }}</p>
+              </div>
+            </div>
+            
+            <div>
+              <h4 class="font-semibold text-gray-700 mb-2">Verification Details</h4>
+              <div class="space-y-2">
+                <p class="text-sm"><span class="font-medium">Status:</span> 
+                  <span class="{% if verification_result.verified %}text-green-600 font-semibold{% else %}text-red-600 font-semibold{% endif %}">
+                    {% if verification_result.verified %}VERIFIED{% else %}NOT VERIFIED{% endif %}
+                  </span>
+                </p>
+                {% if verification_result.hash %}
+                <p class="text-sm"><span class="font-medium">Hash:</span> <code class="text-xs bg-gray-100 px-2 py-1 rounded">{{ verification_result.hash }}</code></p>
+                {% endif %}
+              </div>
+            </div>
+          </div>
+
+          <!-- Units & Grades -->
+          {% if verification_result.units %}
+          <div>
+            <h4 class="font-semibold text-gray-700 mb-3">Subjects & Grades</h4>
+            <div class="space-y-2">
+              {% for unit in verification_result.units %}
+              <div class="flex justify-between items-center py-2 px-3 bg-white rounded-lg border border-gray-200">
+                <span class="font-medium text-gray-800">{{ unit.name }}</span>
+                <span class="bg-blue-100 text-blue-800 px-3 py-1 rounded-full text-sm font-semibold">{{ unit.grade }}</span>
+              </div>
+              {% endfor %}
+            </div>
+          </div>
+          {% endif %}
+
+          <!-- Additional Information -->
+          {% if verification_result.message %}
+          <div class="bg-amber-50 border border-amber-200 rounded-lg p-4">
+            <div class="flex items-center gap-2 text-amber-800">
+              <i data-feather="info" class="w-4 h-4"></i>
+              <span class="font-medium text-sm">{{ verification_result.message }}</span>
+            </div>
+          </div>
+          {% endif %}
+
+          <!-- Try Again Button -->
+          <div class="text-center pt-4">
+            <button onclick="scrollToForm()" 
+                    class="bg-gradient-to-r from-gray-600 to-gray-700 hover:from-gray-700 hover:to-gray-800 text-white font-semibold px-6 py-2 rounded-lg transition-all duration-300 transform hover:-translate-y-0.5 shadow-lg hover:shadow-xl flex items-center justify-center gap-2 mx-auto">
+              <i data-feather="refresh-cw" class="w-4 h-4"></i>
+              Verify Another Report
+            </button>
+          </div>
+        </div>
+      </div>
+      {% endif %}
+
+      <!-- Flash Messages -->
+      {% with messages = get_flashed_messages(with_categories=true) %}
+        {% if messages %}
+          <div class="mt-6 space-y-3">
+            {% for category, message in messages %}
+              <div class="p-4 rounded-xl text-white {% if category == 'success' %}bg-green-600{% else %}bg-red-600{% endif %} flex items-center gap-3">
+                <i data-feather="{% if category == 'success' %}check-circle{% else %}alert-circle{% endif %}" class="w-5 h-5"></i>
+                {{ message }}
+              </div>
+            {% endfor %}
+          </div>
+        {% endif %}
+      {% endwith %}
+    </div>
+  </div>
+
+  <!-- Footer -->
+  <footer class="footer rounded-2xl p-8 text-gray-800 mt-8">
+    <div class="max-w-7xl mx-auto">
+      <div class="grid grid-cols-1 md:grid-cols-4 gap-8">
+        <!-- Brand Section -->
+        <div class="md:col-span-2">
+          <div class="flex items-center gap-3 mb-4">
+            <div class="w-10 h-10 rounded-full bg-indigo-600 flex items-center justify-center">
+              <i data-feather="shield" class="text-white w-5 h-5"></i>
+            </div>
+            <span class="text-xl font-bold text-gray-800">ReportVerifier</span>
+          </div>
+          <p class="text-gray-600 mb-4 max-w-md">
+            A secure platform for verifying student report authenticity using advanced digital signature technology and encryption.
+          </p>
+          <div class="flex gap-4">
+            <a href="https://twitter.com" target="_blank" class="social-icon text-gray-500 hover:text-indigo-600">
+              <i data-feather="twitter" class="w-5 h-5"></i>
+            </a>
+            <a href="https://facebook.com" target="_blank" class="social-icon text-gray-500 hover:text-indigo-600">
+              <i data-feather="facebook" class="w-5 h-5"></i>
+            </a>
+            <a href="https://linkedin.com" target="_blank" class="social-icon text-gray-500 hover:text-indigo-600">
+              <i data-feather="linkedin" class="w-5 h-5"></i>
+            </a>
+            <a href="https://github.com" target="_blank" class="social-icon text-gray-500 hover:text-indigo-600">
+              <i data-feather="github" class="w-5 h-5"></i>
+            </a>
+          </div>
+        </div>
+
+        <!-- Quick Links -->
+        <div>
+          <h3 class="font-semibold text-gray-800 text-lg mb-4">Quick Links</h3>
+          <ul class="space-y-2">
+            <li><a href="{{ url_for('verify_home') }}" class="footer-link text-gray-600 hover:text-indigo-600">Verification Home</a></li>
+            <li><a href="{{ url_for('verify_image') }}" class="footer-link text-gray-600 hover:text-indigo-600">Upload Report</a></li>
+            <li><a href="{{ url_for('home') }}" class="footer-link text-gray-600 hover:text-indigo-600">Main Website</a></li>
+            <li><a href="#" onclick="showSupport()" class="footer-link text-gray-600 hover:text-indigo-600">Support</a></li>
+          </ul>
+        </div>
+
+        <!-- Contact Info -->
+        <div>
+          <h3 class="font-semibold text-gray-800 text-lg mb-4">Contact</h3>
+          <ul class="space-y-2 text-gray-600">
+            <li class="flex items-center gap-2">
+              <i data-feather="mail" class="w-4 h-4"></i>
+              <a href="mailto:support@reportverifier.edu" class="footer-link hover:text-indigo-600">Brodator88@gamil.com</a>
+            </li>
+            <li class="flex items-center gap-2">
+              <i data-feather="phone" class="w-4 h-4"></i>
+              <a href="tel:+15551234567" class="footer-link hover:text-indigo-600">0790634155</a>
+            </li>
+            <li class="flex items-center gap-2">
+              <i data-feather="map-pin" class="w-4 h-4"></i>
+              <span class="footer-link">Nakuru </span>
+            </li>
+          </ul>
+        </div>
+      </div>
+
+      <!-- Bottom Bar -->
+      <div class="border-t border-gray-300 mt-8 pt-6 flex flex-col md:flex-row justify-between items-center">
+        <p class="text-gray-600 text-sm mb-4 md:mb-0">
+          © 2025 Student Verification System. All rights reserved.
+        </p>
+        <div class="flex gap-6 text-sm">
+          <a href="#" onclick="showPrivacyPolicy()" class="footer-link text-gray-600 hover:text-indigo-600">Privacy Policy</a>
+          <a href="#" onclick="showTermsOfService()" class="footer-link text-gray-600 hover:text-indigo-600">Terms of Service</a>
+          <a href="#" onclick="showCookiePolicy()" class="footer-link text-gray-600 hover:text-indigo-600">Cookie Policy</a>
+        </div>
+      </div>
+    </div>
+  </footer>
+</div>
+
+<!-- Support Modal -->
+<div id="supportModal" class="fixed inset-0 bg-black bg-opacity-50 flex items-center justify-center hidden z-50">
+  <div class="bg-white rounded-2xl p-8 max-w-md w-full mx-4">
+    <div class="flex justify-between items-center mb-6">
+      <h3 class="text-xl font-bold text-gray-800">Contact Support</h3>
+      <button onclick="closeModal('supportModal')" class="text-gray-500 hover:text-gray-700">
+        <i data-feather="x" class="w-6 h-6"></i>
+      </button>
+    </div>
+    <form class="space-y-4">
+      <div>
+        <label class="block text-gray-700 mb-2">Your Name</label>
+        <input type="text" class="w-full p-3 border border-gray-300 rounded-lg focus:ring-2 focus:ring-indigo-500 focus:border-indigo-500" placeholder="Enter your name">
+      </div>
+      <div>
+        <label class="block text-gray-700 mb-2">Email Address</label>
+        <input type="email" class="w-full p-3 border border-gray-300 rounded-lg focus:ring-2 focus:ring-indigo-500 focus:border-indigo-500" placeholder="Enter your email">
+      </div>
+      <div>
+        <label class="block text-gray-700 mb-2">Message</label>
+        <textarea class="w-full p-3 border border-gray-300 rounded-lg focus:ring-2 focus:ring-indigo-500 focus:border-indigo-500 h-32" placeholder="How can we help you?"></textarea>
+      </div>
+      <button type="button" class="w-full bg-indigo-600 text-white py-3 rounded-lg hover:bg-indigo-700 transition">Send Message</button>
+    </form>
+  </div>
+</div>
+
+<!-- Policy Modals -->
+<div id="privacyModal" class="fixed inset-0 bg-black bg-opacity-50 flex items-center justify-center hidden z-50">
+  <div class="bg-white rounded-2xl p-8 max-w-2xl w-full mx-4 max-h-96 overflow-y-auto">
+    <div class="flex justify-between items-center mb-6">
+      <h3 class="text-xl font-bold text-gray-800">Privacy Policy</h3>
+      <button onclick="closeModal('privacyModal')" class="text-gray-500 hover:text-gray-700">
+        <i data-feather="x" class="w-6 h-6"></i>
+      </button>
+    </div>
+    <div class="space-y-4 text-gray-600">
+      <p>We are committed to protecting your privacy and ensuring the security of your personal information.</p>
+      <p>Your data is used solely for verification purposes and is protected with industry-standard encryption.</p>
+    </div>
+  </div>
+</div>
+
+<style>
+  .footer {
+    background: rgba(255, 255, 255, 0.1);
+    backdrop-filter: blur(10px);
+    border-top: 1px solid rgba(255, 255, 255, 0.2);
+  }
+  
+  .social-icon {
+    transition: all 0.3s ease;
+  }
+  
+  .social-icon:hover {
+    transform: translateY(-3px) scale(1.1);
+    color: #4f46e5;
+  }
+  
+  .footer-link {
+    transition: all 0.3s ease;
+  }
+  
+  .footer-link:hover {
+    color: #4f46e5;
+    transform: translateY(-2px);
+  }
+  
+  .hover-lift {
+    transition: all 0.3s cubic-bezier(0.4, 0, 0.2, 1);
+  }
+  
+  .hover-lift:hover {
+    transform: translateY(-5px);
+  }
+</style>
+
+<script src="https://unpkg.com/feather-icons"></script>
+<script>
+feather.replace();
+
+let unitCount = 1;
+document.getElementById("addUnit").addEventListener("click", () => {
+  unitCount++;
+  const container = document.getElementById("unitsContainer");
+  const div = document.createElement("div");
+  div.className = "unit-group flex gap-3 animate-fadeIn";
+  div.innerHTML = `
+    <input type="text" name="unit_name_${unitCount}" placeholder="Unit name" 
+           class="flex-1 border border-gray-300 rounded-lg p-3 focus:ring-2 focus:ring-indigo-500 focus:border-indigo-500 transition-all duration-200">
+    <input type="text" name="unit_grade_${unitCount}" placeholder="Grade" 
+           class="w-24 border border-gray-300 rounded-lg p-3 focus:ring-2 focus:ring-indigo-500 focus:border-indigo-500 transition-all duration-200">
+    <button type="button" class="remove-unit text-red-500 hover:text-red-700 transition-colors duration-200" onclick="this.parentElement.remove()">
+      <i data-feather="x" class="w-4 h-4"></i>
+    </button>
+  `;
+  container.appendChild(div);
+  feather.replace();
+});
+
+function scrollToForm() {
+  document.getElementById('verifyForm').scrollIntoView({ 
+    behavior: 'smooth' 
+  });
+}
+
+// Modal Functions
+function showSupport() {
+  document.getElementById('supportModal').classList.remove('hidden');
+}
+
+function showPrivacyPolicy() {
+  document.getElementById('privacyModal').classList.remove('hidden');
+}
+
+function showTermsOfService() {
+  showPrivacyPolicy();
+}
+
+function showCookiePolicy() {
+  showPrivacyPolicy();
+}
+
+function closeModal(modalId) {
+  document.getElementById(modalId).classList.add('hidden');
+}
+
+// Close modal when clicking outside
+window.onclick = function(event) {
+  const modals = document.querySelectorAll('[id$="Modal"]');
+  modals.forEach(modal => {
+    if (event.target === modal) {
+      modal.classList.add('hidden');
+    }
+  });
+}
+
+// Auto-scroll to results if they exist
+{% if verification_result %}
+document.addEventListener('DOMContentLoaded', function() {
+  const resultsSection = document.querySelector('.mt-8');
+  if (resultsSection) {
+    setTimeout(() => {
+      resultsSection.scrollIntoView({ behavior: 'smooth' });
+    }, 500);
+  }
+});
+{% endif %}
+
+// Add fade-in animation for new units
+const style = document.createElement('style');
+style.textContent = `
+  @keyframes fadeIn {
+    from { opacity: 0; transform: translateY(10px); }
+    to { opacity: 1; transform: translateY(0); }
+  }
+  .animate-fadeIn {
+    animation: fadeIn 0.3s ease-out;
+  }
+`;
+document.head.appendChild(style);
+</script>
+{% endblock %}

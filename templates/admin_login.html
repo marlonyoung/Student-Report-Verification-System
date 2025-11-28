@@ -1,0 +1,38 @@
+{% extends "base.html" %}
+{% block title %}Admin Login{% endblock %}
+{% block content %}
+
+<h1 class="text-3xl font-bold text-gray-800 mb-6 flex justify-center items-center gap-2">
+  <i data-feather="user-shield" class="text-indigo-600"></i> Admin Login
+</h1>
+<p class="text-gray-600 mb-8">Please enter your admin credentials to continue.</p>
+
+<form action="{{ url_for('login', role='admin') }}" method="POST" class="space-y-5 text-left">
+  <div>
+    <label class="block text-gray-700 font-medium mb-1">Admin Name</label>
+    <input type="text" name="name" required class="w-full px-4 py-3 border border-gray-300 rounded-lg focus:ring-2 focus:ring-indigo-500">
+  </div>
+  <div>
+    <label class="block text-gray-700 font-medium mb-1">Phone Number</label>
+    <input type="tel" name="phone" required class="w-full px-4 py-3 border border-gray-300 rounded-lg focus:ring-2 focus:ring-indigo-500">
+  </div>
+  <div>
+    <label class="block text-gray-700 font-medium mb-1">Email</label>
+    <input type="email" name="email" required class="w-full px-4 py-3 border border-gray-300 rounded-lg focus:ring-2 focus:ring-indigo-500">
+  </div>
+
+  <button type="submit" class="w-full bg-indigo-600 hover:bg-indigo-700 text-white font-semibold py-3 rounded-lg transition">
+    Login as Admin
+  </button>
+</form>
+
+<div class="flex justify-between items-center mt-8 text-sm text-gray-600">
+  <a href="{{ url_for('home') }}" class="flex items-center gap-1 text-indigo-600 hover:underline">
+    <i data-feather="arrow-left"></i> Back to Home
+  </a>
+  <a href="{{ url_for('register', role='admin') }}" class="hover:text-indigo-600 hover:underline">
+    Don’t have an account?
+  </a>
+</div>
+
+{% endblock %}

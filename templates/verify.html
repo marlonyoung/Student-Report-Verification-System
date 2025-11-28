@@ -1,0 +1,710 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>Verify Student Report</title>
+  <!-- Alternative Tailwind CSS -->
+<link href="https://cdn.jsdelivr.net/npm/tailwindcss@2.2.19/dist/tailwind.min.css" rel="stylesheet">
+  <script src="https://unpkg.com/feather-icons"></script>
+  <style>
+    @import url('https://fonts.googleapis.com/css2?family=Inter:wght@300;400;500;600;700&display=swap');
+    
+    body {
+      font-family: 'Inter', sans-serif;
+      background: linear-gradient(135deg, #667eea 0%, #764ba2 100%);
+      min-height: 100vh;
+      display: flex;
+      flex-direction: column;
+      padding: 1rem;
+    }
+    
+    .main-content {
+      flex: 1;
+      display: flex;
+      align-items: flex-start;
+      justify-content: center;
+      gap: 2rem;
+      max-width: 1400px;
+      margin: 0 auto;
+      width: 100%;
+    }
+    
+    .card-hover {
+      transition: all 0.4s cubic-bezier(0.175, 0.885, 0.32, 1.275);
+    }
+    
+    .card-hover:hover {
+      transform: translateY(-8px);
+      box-shadow: 0 20px 40px rgba(0, 0, 0, 0.15);
+    }
+    
+    .option-card {
+      transition: all 0.3s ease;
+      background: linear-gradient(145deg, #ffffff, #f5f7fa);
+      border-radius: 16px;
+      overflow: hidden;
+      position: relative;
+    }
+    
+    .option-card:hover {
+      transform: translateY(-5px);
+      box-shadow: 0 12px 25px rgba(0, 0, 0, 0.1);
+    }
+    
+    .option-card::before {
+      content: '';
+      position: absolute;
+      top: 0;
+      left: 0;
+      right: 0;
+      height: 4px;
+      background: linear-gradient(90deg, #667eea, #764ba2);
+    }
+    
+    .option-card.indigo::before {
+      background: linear-gradient(90deg, #6366f1, #8b5cf6);
+    }
+    
+    .option-card.green::before {
+      background: linear-gradient(90deg, #10b981, #059669);
+    }
+    
+    .pulse-animation {
+      animation: pulse 2s infinite;
+    }
+    
+    @keyframes pulse {
+      0% { transform: scale(1); }
+      50% { transform: scale(1.05); }
+      100% { transform: scale(1); }
+    }
+    
+    .fade-in {
+      animation: fadeIn 0.8s ease-out;
+    }
+    
+    @keyframes fadeIn {
+      from { opacity: 0; transform: translateY(20px); }
+      to { opacity: 1; transform: translateY(0); }
+    }
+    
+    .glow {
+      box-shadow: 0 0 20px rgba(99, 102, 241, 0.3);
+    }
+    
+    .floating {
+      animation: floating 3s ease-in-out infinite;
+    }
+    
+    @keyframes floating {
+      0% { transform: translateY(0px); }
+      50% { transform: translateY(-10px); }
+      100% { transform: translateY(0px); }
+    }
+    
+    .btn-hover {
+      transition: all 0.3s ease;
+      position: relative;
+      overflow: hidden;
+    }
+    
+    .btn-hover::after {
+      content: '';
+      position: absolute;
+      width: 100%;
+      height: 100%;
+      top: 0;
+      left: -100%;
+      background: linear-gradient(90deg, transparent, rgba(255,255,255,0.2), transparent);
+      transition: left 0.5s;
+    }
+    
+    .btn-hover:hover::after {
+      left: 100%;
+    }
+    
+    .back-link {
+      transition: all 0.3s ease;
+      position: relative;
+    }
+    
+    .back-link::after {
+      content: '';
+      position: absolute;
+      width: 0;
+      height: 2px;
+      bottom: -2px;
+      left: 0;
+      background-color: #6366f1;
+      transition: width 0.3s ease;
+    }
+    
+    .back-link:hover::after {
+      width: 100%;
+    }
+    
+    .footer {
+      background: rgba(255, 255, 255, 0.1);
+      backdrop-filter: blur(10px);
+      border-top: 1px solid rgba(255, 255, 255, 0.2);
+      margin-top: 2rem;
+    }
+    
+    .footer a {
+      transition: all 0.3s ease;
+    }
+    
+    .footer a:hover {
+      color: white;
+      transform: translateY(-2px);
+    }
+    
+    .social-icon {
+      transition: all 0.3s ease;
+    }
+    
+    .social-icon:hover {
+      transform: translateY(-3px) scale(1.1);
+      color: white;
+    }
+
+    /* Modal Styles */
+    .modal {
+      display: none;
+      position: fixed;
+      top: 0;
+      left: 0;
+      width: 100%;
+      height: 100%;
+      background: rgba(0, 0, 0, 0.5);
+      z-index: 1000;
+      align-items: center;
+      justify-content: center;
+    }
+    
+    .modal-content {
+      background: white;
+      border-radius: 16px;
+      padding: 2rem;
+      max-width: 600px;
+      width: 90%;
+      max-height: 80vh;
+      overflow-y: auto;
+    }
+    
+    .close-modal {
+      position: absolute;
+      top: 1rem;
+      right: 1rem;
+      background: none;
+      border: none;
+      font-size: 1.5rem;
+      cursor: pointer;
+    }
+
+    /* Verification History Sidebar */
+    .history-sidebar {
+      background: white;
+      border-radius: 20px;
+      padding: 1.5rem;
+      box-shadow: 0 10px 30px rgba(0, 0, 0, 0.1);
+      width: 350px;
+      max-height: 80vh;
+      overflow-y: auto;
+    }
+
+    .history-item {
+      border-left: 4px solid #e5e7eb;
+      padding: 0.75rem;
+      margin-bottom: 0.75rem;
+      background: #f8fafc;
+      border-radius: 8px;
+      transition: all 0.3s ease;
+    }
+
+    .history-item.success {
+      border-left-color: #10b981;
+      background: #f0fdf4;
+    }
+
+    .history-item.failed {
+      border-left-color: #ef4444;
+      background: #fef2f2;
+    }
+
+    .history-item:hover {
+      transform: translateX(4px);
+      box-shadow: 0 4px 12px rgba(0, 0, 0, 0.1);
+    }
+
+    .history-method {
+      font-size: 0.75rem;
+      color: #6b7280;
+      text-transform: uppercase;
+      font-weight: 600;
+      letter-spacing: 0.05em;
+    }
+
+    .history-time {
+      font-size: 0.7rem;
+      color: #9ca3af;
+      margin-top: 0.25rem;
+    }
+
+    @keyframes slideInRight {
+      from {
+        opacity: 0;
+        transform: translateX(20px);
+      }
+      to {
+        opacity: 1;
+        transform: translateX(0);
+      }
+    }
+
+    .slide-in {
+      animation: slideInRight 0.5s ease-out;
+    }
+  </style>
+</head>
+<body>
+  <!-- Main Content with Sidebar -->
+  <div class="main-content">
+    <!-- Verification History Sidebar -->
+    <div class="history-sidebar fade-in">
+      <div class="flex items-center gap-3 mb-4">
+        <div class="w-10 h-10 rounded-full bg-indigo-100 flex items-center justify-center">
+          <i data-feather="clock" class="text-indigo-600 w-5 h-5"></i>
+        </div>
+        <div>
+          <h3 class="text-lg font-bold text-gray-800">Verification History</h3>
+          <p class="text-sm text-gray-600">Recent verification attempts</p>
+        </div>
+      </div>
+      
+      <div id="verificationHistory" class="space-y-2">
+        <div class="text-center py-8 text-gray-500">
+          <i data-feather="refresh-cw" class="w-8 h-8 mx-auto mb-2 animate-spin"></i>
+          <p>Loading history...</p>
+        </div>
+      </div>
+    </div>
+
+    <!-- Main Verification Options Card -->
+    <div class="bg-white rounded-3xl shadow-2xl p-8 md:p-12 w-full max-w-2xl card-hover fade-in">
+      <!-- Header Section -->
+      <div class="text-center mb-10">
+        <div class="inline-flex items-center justify-center w-20 h-20 rounded-full bg-indigo-100 text-indigo-600 mb-6 floating">
+          <i data-feather="shield" class="w-10 h-10"></i>
+        </div>
+        <h1 class="text-4xl font-bold text-gray-800 mb-4">Verify Student Report</h1>
+        <p class="text-gray-600 text-lg max-w-md mx-auto">
+          Choose your preferred method to verify the authenticity of a student report
+        </p>
+      </div>
+
+      <!-- Verification Options -->
+      <div class="grid md:grid-cols-2 gap-6 mb-12">
+        <!-- Option 1: Upload Report -->
+        <a href="{{ url_for('verify_image') }}" 
+           class="option-card indigo p-6 flex flex-col items-center justify-center text-center btn-hover group">
+          <div class="w-16 h-16 rounded-full bg-indigo-100 flex items-center justify-center mb-4 group-hover:bg-indigo-200 transition-colors">
+            <i data-feather="upload" class="w-8 h-8 text-indigo-600"></i>
+          </div>
+          <h3 class="text-xl font-semibold text-gray-800 mb-2">Upload Report</h3>
+          <p class="text-gray-600 mb-4">Verify using an image or PDF of the report</p>
+          <div class="text-indigo-600 font-medium flex items-center gap-2 mt-2">
+            <span>Get Started</span>
+            <i data-feather="arrow-right" class="w-4 h-4 group-hover:translate-x-1 transition-transform"></i>
+          </div>
+        </a>
+
+        <!-- Option 2: Manual Input -->
+        <a href="{{ url_for('verify_details') }}" 
+           class="option-card green p-6 flex flex-col items-center justify-center text-center btn-hover group">
+          <div class="w-16 h-16 rounded-full bg-green-100 flex items-center justify-center mb-4 group-hover:bg-green-200 transition-colors">
+            <i data-feather="edit-3" class="w-8 h-8 text-green-600"></i>
+          </div>
+          <h3 class="text-xl font-semibold text-gray-800 mb-2">Enter Details</h3>
+          <p class="text-gray-600 mb-4">Verify by manually entering report information</p>
+          <div class="text-green-600 font-medium flex items-center gap-2 mt-2">
+            <span>Get Started</span>
+            <i data-feather="arrow-right" class="w-4 h-4 group-hover:translate-x-1 transition-transform"></i>
+          </div>
+        </a>
+      </div>
+
+      <!-- Back Link -->
+      <div class="text-center pt-6 border-t border-gray-200">
+        <a href="{{ url_for('login_verifier') }}" 
+           class="text-indigo-600 font-medium back-link inline-flex items-center gap-2 py-2 px-4 rounded-lg hover:bg-indigo-50 transition-colors">
+          <i data-feather="arrow-left" class="w-4 h-4"></i>
+          Back to Login
+        </a>
+      </div>
+    </div>
+  </div>
+
+  <!-- Footer -->
+  <footer class="footer rounded-2xl p-8 text-white mt-8">
+    <div class="max-w-7xl mx-auto">
+      <div class="grid grid-cols-1 md:grid-cols-4 gap-8">
+        <!-- Brand Section -->
+        <div class="md:col-span-2">
+          <div class="flex items-center gap-3 mb-4">
+            <div class="w-10 h-10 rounded-full bg-white flex items-center justify-center">
+              <i data-feather="shield" class="text-indigo-600 w-5 h-5"></i>
+            </div>
+            <span class="text-xl font-bold">Student Report Verification System</span>
+          </div>
+          <p class="text-gray-200 mb-4 max-w-md">
+            A secure platform for verifying student report authenticity using advanced encryption and blockchain technology.
+          </p>
+          <div class="flex gap-4">
+            <a href="https://twitter.com" target="_blank" class="social-icon text-gray-300 hover:text-white">
+              <i data-feather="twitter" class="w-5 h-5"></i>
+            </a>
+            <a href="https://facebook.com" target="_blank" class="social-icon text-gray-300 hover:text-white">
+              <i data-feather="facebook" class="w-5 h-5"></i>
+            </a>
+            <a href="https://linkedin.com" target="_blank" class="social-icon text-gray-300 hover:text-white">
+              <i data-feather="linkedin" class="w-5 h-5"></i>
+            </a>
+            <a href="https://github.com" target="_blank" class="social-icon text-gray-300 hover:text-white">
+              <i data-feather="github" class="w-5 h-5"></i>
+            </a>
+          </div>
+        </div>
+
+        <!-- Quick Links -->
+        <div>
+          <h3 class="font-semibold text-lg mb-4">Quick Links</h3>
+          <ul class="space-y-2">
+            <li><a href="{{ url_for('login_verifier') }}" class="text-gray-300 hover:text-white">Verifier Login</a></li>
+            <li><a href="#" onclick="showHowItWorks()" class="text-gray-300 hover:text-white">How It Works</a></li>
+            <li><a href="#" onclick="showFAQ()" class="text-gray-300 hover:text-white">FAQ</a></li>
+            <li><a href="#" onclick="showSupport()" class="text-gray-300 hover:text-white">Support</a></li>
+          </ul>
+        </div>
+
+        <!-- Contact Info -->
+        <div>
+          <h3 class="font-semibold text-lg mb-4">Contact</h3>
+          <ul class="space-y-2 text-gray-300">
+            <li class="flex items-center gap-2">
+              <i data-feather="mail" class="w-4 h-4"></i>
+              <a href="mailto:support@reportverifier.edu" class="hover:text-white">Brodator88@gmail.com</a>
+            </li>
+            <li class="flex items-center gap-2">
+              <i data-feather="phone" class="w-4 h-4"></i>
+              <a href="tel:+15551234567" class="hover:text-white">0790634155</a>
+            </li>
+            <li class="flex items-center gap-2">
+              <i data-feather="map-pin" class="w-4 h-4"></i>
+              <span>Nakuru</span>
+            </li>
+          </ul>
+        </div>
+      </div>
+
+      <!-- Bottom Bar -->
+      <div class="border-t border-gray-600 mt-8 pt-6 flex flex-col md:flex-row justify-between items-center">
+        <p class="text-gray-300 text-sm mb-4 md:mb-0">
+          © 2025 Student Report Verification System. All rights reserved.
+        </p>
+        <div class="flex gap-6 text-sm">
+          <a href="#" onclick="showPrivacyPolicy()" class="text-gray-300 hover:text-white">Privacy Policy</a>
+          <a href="#" onclick="showTermsOfService()" class="text-gray-300 hover:text-white">Terms of Service</a>
+          <a href="#" onclick="showCookiePolicy()" class="text-gray-300 hover:text-white">Cookie Policy</a>
+        </div>
+      </div>
+    </div>
+  </footer>
+
+  <!-- All modals remain the same as before -->
+  <!-- How It Works Modal -->
+  <div id="howItWorksModal" class="modal">
+    <div class="modal-content relative">
+      <button class="close-modal" onclick="closeModal('howItWorksModal')">×</button>
+      <h2 class="text-2xl font-bold text-gray-800 mb-6">How It Works</h2>
+      <div class="space-y-4">
+        <div class="flex items-start gap-4">
+          <div class="w-8 h-8 rounded-full bg-indigo-100 text-indigo-600 flex items-center justify-center flex-shrink-0 mt-1">1</div>
+          <div>
+            <h3 class="font-semibold text-gray-800">Report Creation</h3>
+            <p class="text-gray-600">Administrators create student reports with our secure encryption system.</p>
+          </div>
+        </div>
+        <div class="flex items-start gap-4">
+          <div class="w-8 h-8 rounded-full bg-indigo-100 text-indigo-600 flex items-center justify-center flex-shrink-0 mt-1">2</div>
+          <div>
+            <h3 class="font-semibold text-gray-800">Secure Storage</h3>
+            <p class="text-gray-600">Reports are encrypted and stored with unique verification hashes.</p>
+          </div>
+        </div>
+        <div class="flex items-start gap-4">
+          <div class="w-8 h-8 rounded-full bg-indigo-100 text-indigo-600 flex items-center justify-center flex-shrink-0 mt-1">3</div>
+          <div>
+            <h3 class="font-semibold text-gray-800">Verification</h3>
+            <p class="text-gray-600">Use our tools to verify report authenticity via upload or manual entry.</p>
+          </div>
+        </div>
+      </div>
+    </div>
+  </div>
+
+  <!-- FAQ Modal -->
+  <div id="faqModal" class="modal">
+    <div class="modal-content relative">
+      <button class="close-modal" onclick="closeModal('faqModal')">×</button>
+      <h2 class="text-2xl font-bold text-gray-800 mb-6">Frequently Asked Questions</h2>
+      <div class="space-y-4">
+        <div>
+          <h3 class="font-semibold text-gray-800">How do I verify a report?</h3>
+          <p class="text-gray-600 mt-1">You can verify a report by either uploading the document or manually entering the report details and verification hash.</p>
+        </div>
+        <div>
+          <h3 class="font-semibold text-gray-800">What formats are supported for upload?</h3>
+          <p class="text-gray-600 mt-1">We support PDF and common image formats (JPG, PNG) for report verification.</p>
+        </div>
+        <div>
+          <h3 class="font-semibold text-gray-800">Is my data secure?</h3>
+          <p class="text-gray-600 mt-1">Yes, we use advanced encryption and blockchain technology to ensure your data remains secure and tamper-proof.</p>
+        </div>
+      </div>
+    </div>
+  </div>
+
+  <!-- Support Modal -->
+  <div id="supportModal" class="modal">
+    <div class="modal-content relative">
+      <button class="close-modal" onclick="closeModal('supportModal')">×</button>
+      <h2 class="text-2xl font-bold text-gray-800 mb-6">Contact Support</h2>
+      <form class="space-y-4">
+        <div>
+          <label class="block text-gray-700 mb-2">Your Name</label>
+          <input type="text" class="w-full p-3 border border-gray-300 rounded-lg focus:ring-2 focus:ring-indigo-500" placeholder="Enter your name">
+        </div>
+        <div>
+          <label class="block text-gray-700 mb-2">Email Address</label>
+          <input type="email" class="w-full p-3 border border-gray-300 rounded-lg focus:ring-2 focus:ring-indigo-500" placeholder="Enter your email">
+        </div>
+        <div>
+          <label class="block text-gray-700 mb-2">Subject</label>
+          <input type="text" class="w-full p-3 border border-gray-300 rounded-lg focus:ring-2 focus:ring-indigo-500" placeholder="Enter subject">
+        </div>
+        <div>
+          <label class="block text-gray-700 mb-2">Message</label>
+          <textarea class="w-full p-3 border border-gray-300 rounded-lg focus:ring-2 focus:ring-indigo-500 h-32" placeholder="Describe your issue"></textarea>
+        </div>
+        <button type="button" class="w-full bg-indigo-600 text-white py-3 rounded-lg hover:bg-indigo-700 transition">Send Message</button>
+      </form>
+    </div>
+  </div>
+
+  <!-- Privacy Policy Modal -->
+  <div id="privacyModal" class="modal">
+    <div class="modal-content relative">
+      <button class="close-modal" onclick="closeModal('privacyModal')">×</button>
+      <h2 class="text-2xl font-bold text-gray-800 mb-6">Privacy Policy</h2>
+      <div class="space-y-4 text-gray-600">
+        <p>We are committed to protecting your privacy and ensuring the security of your personal information.</p>
+        <h3 class="font-semibold text-gray-800 mt-4">Information We Collect</h3>
+        <p>We collect information necessary for report verification, including student details and verification hashes.</p>
+        <h3 class="font-semibold text-gray-800 mt-4">How We Use Your Information</h3>
+        <p>Your information is used solely for the purpose of verifying student report authenticity and is never shared with third parties without consent.</p>
+      </div>
+    </div>
+  </div>
+
+  <!-- Terms of Service Modal -->
+  <div id="termsModal" class="modal">
+    <div class="modal-content relative">
+      <button class="close-modal" onclick="closeModal('termsModal')">×</button>
+      <h2 class="text-2xl font-bold text-gray-800 mb-6">Terms of Service</h2>
+      <div class="space-y-4 text-gray-600">
+        <p>By using ReportVerifier, you agree to the following terms and conditions:</p>
+        <h3 class="font-semibold text-gray-800 mt-4">Acceptable Use</h3>
+        <p>You agree to use ReportVerifier only for legitimate verification of student reports and not for any fraudulent purposes.</p>
+        <h3 class="font-semibold text-gray-800 mt-4">Data Responsibility</h3>
+        <p>You are responsible for ensuring the accuracy of the information you submit for verification.</p>
+      </div>
+    </div>
+  </div>
+
+  <!-- Cookie Policy Modal -->
+  <div id="cookieModal" class="modal">
+    <div class="modal-content relative">
+      <button class="close-modal" onclick="closeModal('cookieModal')">×</button>
+      <h2 class="text-2xl font-bold text-gray-800 mb-6">Cookie Policy</h2>
+      <div class="space-y-4 text-gray-600">
+        <p>We use cookies to enhance your experience on our website.</p>
+        <h3 class="font-semibold text-gray-800 mt-4">What Are Cookies</h3>
+        <p>Cookies are small text files stored on your device that help us improve website functionality.</p>
+        <h3 class="font-semibold text-gray-800 mt-4">How We Use Cookies</h3>
+        <p>We use cookies for authentication, preferences, and analytics to improve our service.</p>
+        <button class="mt-4 bg-indigo-600 text-white py-2 px-4 rounded-lg hover:bg-indigo-700 transition">Accept All Cookies</button>
+      </div>
+    </div>
+  </div>
+
+  <!-- Decorative Elements -->
+  <div class="fixed top-10 left-10 w-6 h-6 rounded-full bg-indigo-300 opacity-20 floating" style="animation-delay: 0.5s;"></div>
+  <div class="fixed top-20 right-20 w-10 h-10 rounded-full bg-purple-300 opacity-20 floating" style="animation-delay: 1s;"></div>
+  <div class="fixed bottom-20 left-20 w-8 h-8 rounded-full bg-pink-300 opacity-20 floating" style="animation-delay: 1.5s;"></div>
+  <div class="fixed bottom-10 right-10 w-12 h-12 rounded-full bg-blue-300 opacity-20 floating" style="animation-delay: 2s;"></div>
+
+  <script>
+    feather.replace();
+    
+    // Load verification history
+    async function loadVerificationHistory() {
+      try {
+        const response = await fetch('/get_verification_history');
+        const history = await response.json();
+        
+        const container = document.getElementById('verificationHistory');
+        
+        if (history.error) {
+          container.innerHTML = `
+            <div class="text-center py-8 text-gray-500">
+              <i data-feather="alert-circle" class="w-8 h-8 mx-auto mb-2"></i>
+              <p>Please log in to view history</p>
+            </div>
+          `;
+          return;
+        }
+        
+        if (history.length === 0) {
+          container.innerHTML = `
+            <div class="text-center py-8 text-gray-500">
+              <i data-feather="inbox" class="w-8 h-8 mx-auto mb-2"></i>
+              <p>No verification history yet</p>
+              <p class="text-sm mt-1">Your verification attempts will appear here</p>
+            </div>
+          `;
+          return;
+        }
+        
+        container.innerHTML = history.map((item, index) => `
+          <div class="history-item ${item.success ? 'success' : 'failed'} slide-in" style="animation-delay: ${index * 0.1}s">
+            <div class="flex items-start justify-between mb-1">
+              <div class="flex-1">
+                <div class="flex items-center gap-2 mb-1">
+                  <i data-feather="${item.success ? 'check-circle' : 'x-circle'}" 
+                     class="w-4 h-4 ${item.success ? 'text-green-600' : 'text-red-600'}"></i>
+                  <span class="font-medium text-gray-800 truncate">
+                    ${item.student_name || 'Unknown Student'}
+                  </span>
+                </div>
+                <div class="history-method">
+                  ${item.method === 'image_upload' ? '📄 Image Upload' : '✏️ Manual Entry'}
+                </div>
+                <div class="text-sm text-gray-600 mt-1 line-clamp-2">
+                  ${item.result_message}
+                </div>
+              </div>
+            </div>
+            <div class="history-time">
+              ${new Date(item.timestamp).toLocaleString()}
+            </div>
+          </div>
+        `).join('');
+        
+        feather.replace();
+      } catch (error) {
+        console.error('Error loading verification history:', error);
+        document.getElementById('verificationHistory').innerHTML = `
+          <div class="text-center py-8 text-red-500">
+            <i data-feather="alert-triangle" class="w-8 h-8 mx-auto mb-2"></i>
+            <p>Failed to load history</p>
+          </div>
+        `;
+        feather.replace();
+      }
+    }
+    
+    // Footer Modal Functions
+    function showHowItWorks() {
+      document.getElementById('howItWorksModal').style.display = 'flex';
+    }
+    
+    function showFAQ() {
+      document.getElementById('faqModal').style.display = 'flex';
+    }
+    
+    function showSupport() {
+      document.getElementById('supportModal').style.display = 'flex';
+    }
+    
+    function showPrivacyPolicy() {
+      document.getElementById('privacyModal').style.display = 'flex';
+    }
+    
+    function showTermsOfService() {
+      document.getElementById('termsModal').style.display = 'flex';
+    }
+    
+    function showCookiePolicy() {
+      document.getElementById('cookieModal').style.display = 'flex';
+    }
+    
+    function closeModal(modalId) {
+      document.getElementById(modalId).style.display = 'none';
+    }
+    
+    // Close modal when clicking outside
+    window.onclick = function(event) {
+      const modals = document.getElementsByClassName('modal');
+      for (let i = 0; i < modals.length; i++) {
+        if (event.target == modals[i]) {
+          modals[i].style.display = 'none';
+        }
+      }
+    }
+    
+    // Add interactive effects
+    document.addEventListener('DOMContentLoaded', function() {
+      const cards = document.querySelectorAll('.option-card');
+      
+      cards.forEach(card => {
+        card.addEventListener('mouseenter', function() {
+          this.classList.add('glow');
+        });
+        
+        card.addEventListener('mouseleave', function() {
+          this.classList.remove('glow');
+        });
+      });
+      
+      // Add a subtle entrance animation to the cards
+      setTimeout(() => {
+        cards.forEach((card, index) => {
+          card.style.animationDelay = `${index * 0.1}s`;
+          card.classList.add('fade-in');
+        });
+      }, 300);
+      
+      // Load verification history
+      loadVerificationHistory();
+      
+      // Add scroll animation to footer
+      const footer = document.querySelector('.footer');
+      const observer = new IntersectionObserver((entries) => {
+        entries.forEach(entry => {
+          if (entry.isIntersecting) {
+            entry.target.style.opacity = '1';
+            entry.target.style.transform = 'translateY(0)';
+          }
+        });
+      });
+      
+      footer.style.opacity = '0';
+      footer.style.transform = 'translateY(20px)';
+      footer.style.transition = 'all 0.6s ease-out';
+      observer.observe(footer);
+    });
+  </script>
+</body>
+</html>

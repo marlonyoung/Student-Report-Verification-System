@@ -1,0 +1,362 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Student Dashboard - ReportVerifier</title>
+    <!-- Alternative Tailwind CSS -->
+<link href="https://cdn.jsdelivr.net/npm/tailwindcss@2.2.19/dist/tailwind.min.css" rel="stylesheet">
+    <script src="https://unpkg.com/feather-icons"></script>
+    <style>
+        @import url('https://fonts.googleapis.com/css2?family=Inter:wght@300;400;500;600;700&display=swap');
+        
+        body {
+            font-family: 'Inter', sans-serif;
+            background: linear-gradient(135deg, #667eea 0%, #764ba2 100%);
+            min-height: 100vh;
+        }
+        
+        .glass-card {
+            background: rgba(255, 255, 255, 0.95);
+            backdrop-filter: blur(20px);
+            border: 1px solid rgba(255, 255, 255, 0.2);
+        }
+        
+        .fade-in {
+            animation: fadeIn 0.8s ease-out;
+        }
+        
+        @keyframes fadeIn {
+            from { opacity: 0; transform: translateY(20px); }
+            to { opacity: 1; transform: translateY(0); }
+        }
+        
+        .floating {
+            animation: floating 3s ease-in-out infinite;
+        }
+        
+        @keyframes floating {
+            0% { transform: translateY(0px); }
+            50% { transform: translateY(-10px); }
+            100% { transform: translateY(0px); }
+        }
+        
+        .hover-lift {
+            transition: all 0.3s cubic-bezier(0.4, 0, 0.2, 1);
+        }
+        
+        .hover-lift:hover {
+            transform: translateY(-5px);
+        }
+        
+        .pulse-glow {
+            animation: pulse-glow 2s infinite;
+        }
+        
+        @keyframes pulse-glow {
+            0%, 100% { box-shadow: 0 0 20px rgba(99, 102, 241, 0.3); }
+            50% { box-shadow: 0 0 30px rgba(99, 102, 241, 0.6); }
+        }
+    </style>
+</head>
+<body class="min-h-screen py-8 px-4">
+    <div class="max-w-6xl mx-auto">
+        <!-- Header -->
+        <div class="text-center mb-8 fade-in">
+            <div class="inline-flex items-center justify-center w-20 h-20 rounded-full bg-white/10 backdrop-blur-sm text-white mb-4 floating">
+                <i data-feather="user" class="w-10 h-10"></i>
+            </div>
+            <h1 class="text-4xl font-bold text-white mb-2">Student Dashboard</h1>
+            <p class="text-white/80 text-lg">View your academic report and verification status</p>
+            <div class="mt-4 text-white/90">
+                <p class="font-semibold">Welcome, {{ session.get('student_name', 'Student') }}!</p>
+                <p class="text-sm">Registration: {{ session.get('reg_no', 'N/A') }}</p>
+            </div>
+        </div>
+
+        <!-- Loading State -->
+        <div id="loadingState" class="glass-card rounded-3xl shadow-2xl p-12 text-center fade-in">
+            <div class="flex flex-col items-center justify-center">
+                <div class="w-16 h-16 rounded-full bg-indigo-100 flex items-center justify-center mb-4">
+                    <i data-feather="loader" class="w-8 h-8 text-indigo-600 animate-spin"></i>
+                </div>
+                <h2 class="text-xl font-semibold text-gray-800 mb-2">Loading Your Report</h2>
+                <p class="text-gray-600">Please wait while we retrieve your academic record...</p>
+            </div>
+        </div>
+
+        <!-- Error State -->
+        <div id="errorState" class="glass-card rounded-3xl shadow-2xl p-8 hidden fade-in">
+            <div class="text-center">
+                <div class="w-16 h-16 rounded-full bg-red-100 flex items-center justify-center mx-auto mb-4">
+                    <i data-feather="alert-triangle" class="w-8 h-8 text-red-600"></i>
+                </div>
+                <h2 class="text-2xl font-bold text-red-800 mb-2" id="errorTitle">Error Loading Report</h2>
+                <p class="text-red-600 mb-6" id="errorMessage">Unable to load your academic report.</p>
+                <button onclick="loadStudentReport()" 
+                        class="bg-indigo-600 hover:bg-indigo-700 text-white px-6 py-3 rounded-xl font-semibold flex items-center justify-center gap-2 mx-auto transition-colors">
+                    <i data-feather="refresh-cw" class="w-4 h-4"></i>
+                    Try Again
+                </button>
+            </div>
+        </div>
+
+        <!-- Report Display -->
+        <div id="reportSection" class="hidden fade-in">
+            <!-- Report Header -->
+            <div class="glass-card rounded-3xl shadow-2xl p-8 mb-6">
+                <div class="flex flex-col md:flex-row justify-between items-start md:items-center gap-4">
+                    <div>
+                        <h2 class="text-2xl font-bold text-gray-800 mb-2">Academic Report</h2>
+                        <div class="flex flex-wrap gap-4 text-sm text-gray-600">
+                            <div class="flex items-center gap-2">
+                                <i data-feather="user" class="w-4 h-4"></i>
+                                <span id="reportStudentName">Loading...</span>
+                            </div>
+                            <div class="flex items-center gap-2">
+                                <i data-feather="hash" class="w-4 h-4"></i>
+                                <span id="reportRegNo">Loading...</span>
+                            </div>
+                            <div class="flex items-center gap-2">
+                                <i data-feather="calendar" class="w-4 h-4"></i>
+                                <span id="reportTimestamp">Loading...</span>
+                            </div>
+                        </div>
+                    </div>
+                    <div id="signatureStatus" class="flex items-center gap-2 px-4 py-2 rounded-full bg-gray-100">
+                        <i data-feather="loader" class="w-4 h-4 animate-spin"></i>
+                        <span class="font-semibold">Verifying...</span>
+                    </div>
+                </div>
+            </div>
+
+            <!-- Units and Grades -->
+            <div class="glass-card rounded-3xl shadow-2xl p-8 mb-6">
+                <h3 class="text-xl font-bold text-gray-800 mb-6 flex items-center gap-3">
+                    <div class="w-8 h-8 rounded-full bg-green-100 flex items-center justify-center">
+                        <i data-feather="book" class="w-4 h-4 text-green-600"></i>
+                    </div>
+                    Academic Performance
+                </h3>
+                
+                <div class="overflow-x-auto">
+                    <table class="w-full">
+                        <thead>
+                            <tr class="bg-gray-50">
+                                <th class="px-6 py-4 text-left text-sm font-semibold text-gray-700 rounded-l-2xl">Unit Name</th>
+                                <th class="px-6 py-4 text-center text-sm font-semibold text-gray-700">Grade</th>
+                                <th class="px-6 py-4 text-center text-sm font-semibold text-gray-700 rounded-r-2xl">Status</th>
+                            </tr>
+                        </thead>
+                        <tbody id="unitsTableBody" class="divide-y divide-gray-200">
+                            <!-- Units will be populated here -->
+                        </tbody>
+                    </table>
+                </div>
+            </div>
+
+            <!-- Digital Signature Info -->
+            <div class="glass-card rounded-3xl shadow-2xl p-8 mb-6">
+                <h3 class="text-xl font-bold text-gray-800 mb-6 flex items-center gap-3">
+                    <div class="w-8 h-8 rounded-full bg-blue-100 flex items-center justify-center">
+                        <i data-feather="shield" class="w-4 h-4 text-blue-600"></i>
+                    </div>
+                    Digital Security
+                </h3>
+                
+                <div class="grid grid-cols-1 md:grid-cols-2 gap-6">
+                    <div class="bg-blue-50 rounded-2xl p-6">
+                        <h4 class="font-semibold text-blue-800 mb-3 flex items-center gap-2">
+                            <i data-feather="key" class="w-4 h-4"></i>
+                            Signature Verification
+                        </h4>
+                        <div id="verificationDetails" class="space-y-2">
+                            <div class="flex justify-between">
+                                <span class="text-sm text-gray-600">Status:</span>
+                                <span id="sigStatus" class="font-semibold">Checking...</span>
+                            </div>
+                            <div class="flex justify-between">
+                                <span class="text-sm text-gray-600">Algorithm:</span>
+                                <span id="sigAlgorithm" class="font-mono text-sm">RSA-PSS-SHA256</span>
+                            </div>
+                        </div>
+                    </div>
+                    
+                    <div class="bg-green-50 rounded-2xl p-6">
+                        <h4 class="font-semibold text-green-800 mb-3 flex items-center gap-2">
+                            <i data-feather="download" class="w-4 h-4"></i>
+                            Export Options
+                        </h4>
+                        <div class="space-y-3">
+                            <button onclick="exportReport()" 
+                                    class="w-full bg-green-600 hover:bg-green-700 text-white py-3 rounded-xl font-semibold flex items-center justify-center gap-2 transition-colors">
+                                <i data-feather="download" class="w-4 h-4"></i>
+                                Download PDF Report
+                            </button>
+                            <p class="text-xs text-green-700 text-center">
+                                Includes digital signature verification
+                            </p>
+                        </div>
+                    </div>
+                </div>
+            </div>
+
+            <!-- Quick Actions -->
+            <div class="glass-card rounded-3xl shadow-2xl p-8">
+                <h3 class="text-xl font-bold text-gray-800 mb-6">Quick Actions</h3>
+                <div class="grid grid-cols-1 sm:grid-cols-2 gap-4">
+                    <a href="{{ url_for('logout') }}" 
+                       class="bg-gray-600 hover:bg-gray-700 text-white p-4 rounded-2xl font-semibold flex items-center justify-center gap-3 transition-colors text-center">
+                        <i data-feather="log-out" class="w-5 h-5"></i>
+                        Logout
+                    </a>
+                    <button onclick="loadStudentReport()" 
+                            class="bg-indigo-600 hover:bg-indigo-700 text-white p-4 rounded-2xl font-semibold flex items-center justify-center gap-3 transition-colors">
+                        <i data-feather="refresh-cw" class="w-5 h-5"></i>
+                        Refresh Report
+                    </button>
+                </div>
+            </div>
+        </div>
+    </div>
+
+    <script>
+        feather.replace();
+        
+        // Load student report when page loads
+        document.addEventListener('DOMContentLoaded', function() {
+            loadStudentReport();
+        });
+        
+        async function loadStudentReport() {
+            // Show loading state
+            showElement('loadingState');
+            hideElement('errorState');
+            hideElement('reportSection');
+            
+            try {
+                const response = await fetch('/get_student_report');
+                const data = await response.json();
+                
+                if (data.success && data.report) {
+                    displayReport(data.report, data.signature_verification);
+                } else {
+                    showError(data.error || 'Failed to load report');
+                }
+            } catch (error) {
+                console.error('Error loading report:', error);
+                showError('Network error: Unable to connect to server');
+            }
+        }
+        
+        function displayReport(report, signatureVerification) {
+            // Hide loading, show report
+            hideElement('loadingState');
+            showElement('reportSection');
+            
+            // Update header information
+            document.getElementById('reportStudentName').textContent = report.student_name;
+            document.getElementById('reportRegNo').textContent = report.reg_no;
+            document.getElementById('reportTimestamp').textContent = 
+                new Date(report.timestamp || report.created_at).toLocaleDateString();
+            
+            // Update signature status
+            const sigStatusElement = document.getElementById('signatureStatus');
+            if (signatureVerification.valid) {
+                sigStatusElement.className = 'flex items-center gap-2 px-4 py-2 rounded-full bg-green-100 text-green-800';
+                sigStatusElement.innerHTML = '<i data-feather="check-circle" class="w-4 h-4"></i><span class="font-semibold">Signature Valid</span>';
+            } else {
+                sigStatusElement.className = 'flex items-center gap-2 px-4 py-2 rounded-full bg-red-100 text-red-800';
+                sigStatusElement.innerHTML = '<i data-feather="x-circle" class="w-4 h-4"></i><span class="font-semibold">Signature Invalid</span>';
+            }
+            
+            // Update verification details
+            document.getElementById('sigStatus').textContent = signatureVerification.valid ? 'Valid' : 'Invalid';
+            document.getElementById('sigStatus').className = signatureVerification.valid ? 
+                'font-semibold text-green-600' : 'font-semibold text-red-600';
+            document.getElementById('sigAlgorithm').textContent = report.signature_algorithm || 'RSA-PSS-SHA256';
+            
+            // Populate units table
+            const unitsTableBody = document.getElementById('unitsTableBody');
+            unitsTableBody.innerHTML = '';
+            
+            if (report.units && report.units.length > 0) {
+                report.units.forEach((unit, index) => {
+                    const row = document.createElement('tr');
+                    row.className = index % 2 === 0 ? 'bg-white' : 'bg-gray-50';
+                    row.innerHTML = `
+                        <td class="px-6 py-4 text-sm font-medium text-gray-900">${unit.name}</td>
+                        <td class="px-6 py-4 text-center">
+                            <span class="inline-flex items-center px-3 py-1 rounded-full text-sm font-semibold ${getGradeColor(unit.grade)}">
+                                ${unit.grade}
+                            </span>
+                        </td>
+                        <td class="px-6 py-4 text-center">
+                            <span class="inline-flex items-center gap-1 text-sm text-green-600">
+                                <i data-feather="check" class="w-4 h-4"></i>
+                                Completed
+                            </span>
+                        </td>
+                    `;
+                    unitsTableBody.appendChild(row);
+                });
+            } else {
+                unitsTableBody.innerHTML = `
+                    <tr>
+                        <td colspan="3" class="px-6 py-8 text-center text-gray-500">
+                            <i data-feather="inbox" class="w-8 h-8 mx-auto mb-2"></i>
+                            <p>No academic records available</p>
+                        </td>
+                    </tr>
+                `;
+            }
+            
+            feather.replace();
+        }
+        
+        function showError(message) {
+            hideElement('loadingState');
+            hideElement('reportSection');
+            showElement('errorState');
+            
+            document.getElementById('errorMessage').textContent = message;
+            feather.replace();
+        }
+        
+        function showElement(id) {
+            document.getElementById(id).classList.remove('hidden');
+        }
+        
+        function hideElement(id) {
+            document.getElementById(id).classList.add('hidden');
+        }
+        
+        function getGradeColor(grade) {
+            const gradeMap = {
+                'A': 'bg-green-100 text-green-800',
+                'B': 'bg-blue-100 text-blue-800', 
+                'C': 'bg-yellow-100 text-yellow-800',
+                'D': 'bg-orange-100 text-orange-800',
+                'F': 'bg-red-100 text-red-800'
+            };
+            return gradeMap[grade.charAt(0).toUpperCase()] || 'bg-gray-100 text-gray-800';
+        }
+        
+        async function exportReport() {
+            try {
+                const response = await fetch('/get_student_report');
+                const data = await response.json();
+                
+                if (data.success && data.report) {
+                    // Redirect to export route
+                    window.open(`/export_report/${data.report._id}`, '_blank');
+                } else {
+                    alert('Unable to export report: ' + (data.error || 'Report not available'));
+                }
+            } catch (error) {
+                alert('Error exporting report: ' + error.message);
+            }
+        }
+    </script>
+</body>
+</html>
